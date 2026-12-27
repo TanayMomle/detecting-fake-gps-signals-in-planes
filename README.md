@@ -92,6 +92,65 @@ The drift check adds nobody here. It doesn't judge a plane that was silent for m
 
 All checks are blind when a plane is silent for more than 15 minutes before it shows up at the wrong place. The miss check also ignores a fake that moves a plane forward or back on its own path by up to 30 seconds of flight. That is 6.9 km at 450 knots.
 
+### A second opinion from the GPS height
+
+A plane sends two heights. One comes from the air pressure, the other from GPS. A fake signal can only change the second one, and the three checks use neither. So the two heights can tell me if a caught plane was really fooled.
+
+On the six quiet days the GPS height lies between 475 ft below and 2,500 ft above the pressure height in 998 of 1,000 reports. I call it wrong when it is 3,000 ft or more below. I picked this limit on the practice days. Of 3.9 million reports on the quiet days 106 are so low, from 3 planes, and none lies between 1,800 and 3,150 ft below. A higher limit doesn't work, because [the scale for this difference](https://mode-s.org/1090mhz/content/ads-b/5-airborne-velocity.html) ends at 3,150 ft.
+
+![Planes near Delhi on 13 days, caught by the three checks and with a wrong GPS height](results/two_opinions.png)
+
+Both numbers go up on the same seven days and at the same airport. A plane counts once a day. It is caught when one of its flights gets an alarm, so pieces with fewer than 30 reports or under 5 minutes don't count here. In the first table on this page they do.
+
+| | Planes | Caught by the three checks | Wrong GPS height |
+|---|---|---|---|
+| Delhi, 30 October to 5 November | 4,150 | 249 | 290 |
+| the other five airports on these days | 13,820 | 31 | 1 |
+| all six airports on the six quiet days | 15,603 | 23 | 3 |
+
+Plane by plane near Delhi on the seven days:
+
+| | Wrong GPS height | No wrong GPS height |
+|---|---|---|
+| caught | 183 | 66 |
+| not caught | 107 | 3,794 |
+
+So the checks catch 183 of the 290 planes with a wrong GPS height, which is 63 of 100. For the other 66 caught planes the height proves nothing. 30 of them claimed to be within 25 km of one of the two wrong places far from the airport (78 and 79 km away). Of the 3,794 planes without any sign only 173 did.
+
+What I know about the 107 planes that the checks missed:
+
+- 61 had the wrong height right when they showed up. For 6 it was the first report of the day, and 55 had been silent for more than 15 minutes.
+- 75 claimed to be within 25 km of one of the two far wrong places. With the third wrong place, in the city of Delhi, it is 100. But planes that land in Delhi normally come that close to it, so the 100 says little.
+- 58 had the wrong height only in a piece that is too short to be a flight.
+
+The checks compare a plane with its own reports from shortly before. A plane that first shows up in the wrong place has none. While it stays there, its position, speed and direction all come from the fake signal and fit each other. Only the pressure height is still true.
+
+An idea for later is to use the GPS height as a fourth check. I haven't built it, because then it could no longer test the other three.
+
+### What happened on 7 November
+
+Hundreds of flights at Delhi airport were late that day, [more than 800](https://www.businesstoday.in/india/story/over-800-flights-delayed-at-delhi-airport-as-atc-system-glitch-cripples-operations-501329-2025-11-08) according to Business Today. My data shows no sign of fake GPS behind it. Of 616 planes near Delhi on that date in India none was caught and none had a wrong GPS height.
+
+The government gives another reason. The system that passes flight plans to the air traffic controllers had a fault from [6 November](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187630), and staff had to work through the plans by hand. It ran normally again on the [afternoon of 8 November](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187933). That release speaks of delays and of cancellations of 46 flights. Neither release mentions GPS.
+
+Two planes did have a wrong GPS height near Delhi in the night after, on 8 November at 01:55 and at 02:28. The data file of 7 November runs until 05:30 the next morning in India, so they count for that day. By the official blocks of plane ids (table 9-1 in [Annex 10 of the ICAO](https://antena.fe.uni-lj.si/literatura/Razno/Avionika/modes/annex10-vol3.pdf), the UN agency for flying) the first one is registered in Iran and the second one in Russia. Both had the wrong height in every report, from the first one on. My guess is that they got a fake signal somewhere on the way. My data starts 150 km from the airport, so it can't show that.
+
+On 1 December 2025 the aviation minister [told parliament](https://www.newsonair.gov.in/civil-aviation-minister-informs-rajya-sabha-of-gps-spoofing-near-igi-airport-dgca-issues-sop) that some flights had reported fake GPS signals near Delhi airport while they used GPS to land on runway 10. The report names no dates, so it doesn't confirm my seven days one by one.
+
+### The 16 wrong alarms, one by one
+
+I read the lines around each of the 16 wrong alarms on the four quiet days:
+
+| Cause | Alarms |
+|---|---|
+| turns and waiting circles that the plane really flew, with 21 to 335 seconds between two reports | 8 |
+| wrong speed or direction in one to three reports, on a normal path | 6 |
+| late time stamp, more than the 30 seconds that the miss check allows | 2 |
+| one broken report | 0 |
+| unknown | 0 |
+
+15 of the 16 planes had a normal GPS height, and one sent none. Each alarm has its own line in [alarm_causes.csv](alarm_causes.csv).
+
 ### A trained model, tried and not used
 
 A trained model is a program that learns its own rule from examples. I wanted to know if it finds more small fakes than the miss check. Before the first training I wrote into [pass_marks.md](pass_marks.md) when it may take the place of the miss check. I had seen a first trial of a model by then, and the file says so.
@@ -143,13 +202,14 @@ The flight files are too big for git. This command makes one day file from the o
 .venv\Scripts\python fetch.py 2025-11-02 data
 ```
 
-With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October in `data/more/`, these commands make the tables and the chart in `results/` again:
+With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October in `data/more/`, these commands make the tables and the charts in `results/` again:
 
 ```
 .venv\Scripts\python coverage.py
 .venv\Scripts\python jump_results.py
 .venv\Scripts\python miss_results.py
 .venv\Scripts\python fake_results.py
+.venv\Scripts\python gps_height_results.py
 .venv\Scripts\python more_days.py
 .venv\Scripts\python model.py
 .venv\Scripts\python model_results.py
@@ -159,8 +219,8 @@ With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October i
 
 ## What comes next
 
-1. A check from outside with the height that a plane gets from GPS. No rule and no model has used it.
-2. One final test on 10 days from 2026 that stay closed until then. The old way gives the result there, and the model runs next to it as a comparison.
+1. One final test on 10 days from 2026 that stay closed until then. The three checks give the result there, and the model runs next to them as a comparison.
+2. A web page that replays the hour with the most planes caught near Delhi: 2 November from 16:59:38 to 17:59:38 in India, with 33 planes (`results/busiest_hour.csv`).
 
 [pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result. No mark is proved yet.
 

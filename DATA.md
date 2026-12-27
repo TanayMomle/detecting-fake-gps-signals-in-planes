@@ -60,6 +60,8 @@ Most numbers are stored as whole numbers because that packs smaller. Divide by t
 | gps_height_ft | height from GPS, in feet | 1 |
 | nic, nac_p | how good the plane says its own GPS is, higher is better, -1 = not sent | 1 |
 
+Most planes send their GPS height as the difference to the pressure height, in steps of 25 ft. This scale ends at 3,150 ft (readsb, `mode_s.c`), so a difference of 3,150 ft can also mean more. The GPS height counts from another zero level than the pressure height, so the two differ on a normal flight too.
+
 Rows are sorted by plane, then by time. An empty value means the plane didn't send that number.
 
 ## In the original archive
