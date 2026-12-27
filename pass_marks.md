@@ -1,6 +1,6 @@
 # Pass marks
 
-Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. On 28 December 2026 I added five more days, the rule for a trained model and the exact meaning of mark 4, before any training in this project and before any count for mark 4. The numbers in the marks did not change.
+Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. On 28 December 2026 I added five more days, the rule for a trained model and the exact meaning of mark 4, before any training in this project and before any count for mark 4. Later on the same day I wrote the rules of the fair test, before the closed days were opened and before its code existed. The numbers in the marks did not change.
 
 ## The marks
 
@@ -26,7 +26,7 @@ A fake is caught when its flight gets an alarm.
 
 For mark 4 a plane is caught when one of its flights gets an alarm, and it counts for the airport of that flight. Within one hour means that the first and the last of these alarms are at most 60 minutes apart. A plane counts once in an hour.
 
-A normal flight, for mark 3, is every untouched flight at all 6 airports on the quiet days 29 October, 6 November, 7 November and 8 November 2025. In the fair test it is every untouched flight of an airport day that isn't marked.
+A normal flight, for mark 3, is every untouched flight at all 6 airports on the quiet days 29 October, 6 November, 7 November and 8 November 2025. In the fair test it is every untouched flight of an airport day that the old way doesn't mark.
 
 In the fair test I give the wrong alarm rate two times: once without the marked airport days (this one decides the mark) and once with all airport days, so that a wrongly marked day can't hide wrong alarms.
 
@@ -63,6 +63,28 @@ The model gets one limit. On 25, 26 and 28 October together 1 in 2,000 flights m
 I wrote this on 28 December 2026, before the closed days were opened. In the fair test the old way and the new way run on the same flights. The old way gives the official result for every mark. The model is shown next to it as a comparison and can't change that result.
 
 The reason: on the practice days the new way misses mark 4, so by the rule above the old way stays (`results/model_decision.csv`). A first run with a mistake in the code had said the opposite (`results/first_run/model_decision.csv`).
+
+## The rules of the fair test
+
+I wrote these on 28 December 2026, before the 10 closed days were opened. From here on no limit, no check, no setting of the model and no pass mark changes.
+
+1. The closed days are in `fresh-days.zip`. Its SHA-256 is `60e07364caa02354fd9f73900e2d127d0d3fe21dd8388829be1f797b4aaa040d`. A SHA-256 is a fingerprint of a file. If one byte of the file changes, the fingerprint is another one. Before the test I work it out again, and it has to be the same.
+2. The old way (jump rule, miss check and drift check) is the official method. The new way with the trained model runs on the same flights and stands next to it.
+3. The order is fixed. First I count what the data covers. Then the checks run on the untouched flights, and I find the marked airport days (3 or more planes caught within one hour). All flights of the other airport days are the normal flights. The old way decides which airport days are marked here, so both ways get the same normal flights.
+4. Marks 1 and 2: 1,500 made fakes for each kind and each size go into normal flights, by the rules above, with the seed 2026 (the start number for the random choices). If a flight has no room for a fake, another one takes its place. The number with the way back to the true position decides. The number without it stands next to it.
+5. Mark 3: the wrong alarms in 1,000 normal flights decide. The rate with all airport days stands next to it. I also show how many of the planes with an alarm had a wrong GPS height, because those alarms may be right. That number changes nothing in the mark.
+6. Mark 4 needs a judge, because nobody knows the truth for the closed days. The judge is the GPS height, which the checks never use. An airport day has a real event when 3 or more planes went wrong near that airport. Mark 4 is reached only if every airport day with a real event is marked and no other one is. If there is no real event at all, no airport day may be marked.
+7. A second number for real fakes, without a mark: of all planes with a wrong GPS height, how many does each way catch?
+8. The program runs one time on the closed days. If it crashes, I fix only the crash and write that down here. A number that looks bad is no reason for a second run.
+
+What the judge does, in detail:
+
+- A GPS height is wrong when it is 3,000 ft or more below the pressure height (the height from air pressure). Every other GPS height is normal. Reports without one of the two heights are skipped.
+- A plane went wrong when its GPS height was normal at most 15 minutes before it was wrong. It counts for the airport nearest to the report with the wrong height, and only once for that airport and day.
+- A plane that arrives with a wrong GPS height doesn't count, because the fake signal reached it somewhere else.
+- Pieces that are too short to be a flight count here too.
+
+I picked the 3,000 ft on the practice days. The 3 planes are the same number as in mark 4.
 
 ## Why these numbers
 
