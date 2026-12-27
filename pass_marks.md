@@ -26,6 +26,8 @@ A fake is caught when its flight gets an alarm.
 
 A normal flight, for mark 3, is every untouched flight at all 6 airports on the quiet days 29 October, 6 November, 7 November and 8 November 2025. In the fair test it is every untouched flight of an airport day that isn't marked.
 
+In the fair test I give the wrong alarm rate two times: once without the marked airport days (this one decides the mark) and once with all airport days, so that a wrongly marked day can't hide wrong alarms.
+
 ## The made fakes
 
 Nobody has written down which real flights got a fake signal. So I put fakes into normal flights, where the right answer is known.
