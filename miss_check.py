@@ -37,8 +37,8 @@ def miss_parts(flights):
     })
 
 
-def find_misses(flights):
-    """one row for each two reports in a row of the same flight, with the miss of the later one in km
+def miss_table(flights):
+    """one row for each report with its miss in km. The miss is empty where it can't be worked out
 
     along_seconds is the part of the miss on the plane's own path, in seconds of flight (minus: it is too far behind).
     across_km is the part to the side.
@@ -48,8 +48,13 @@ def find_misses(flights):
     along_km = miss.east_km * np.sin(direction) + miss.north_km * np.cos(direction)
     across_km = (miss.east_km * np.cos(direction) - miss.north_km * np.sin(direction)).abs()
     km_per_second = np.maximum(kmh, SLOWEST_KNOTS * KNOTS_TO_KMH) / 3600
-    misses = flights[["icao", "flight", "airport", "time"]].assign(
+    return flights[["icao", "flight", "airport", "time"]].assign(
         seconds=miss.seconds, km=np.hypot(miss.east_km, miss.north_km), along_seconds=along_km / km_per_second, across_km=across_km)
+
+
+def find_misses(flights):
+    """only the reports that have a miss"""
+    misses = miss_table(flights)
     return misses[misses.km.notna()].reset_index(drop=True)
 
 

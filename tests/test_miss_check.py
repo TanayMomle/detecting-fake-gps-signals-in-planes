@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from miss_check import alarms, find_misses, limit_km, miss_parts, over_limit
+from miss_check import alarms, find_misses, limit_km, miss_parts, miss_table, over_limit
 
 DAY = pd.Timestamp("2025-11-02")
 
@@ -104,3 +104,10 @@ def test_across_for_a_slanted_path():
     misses = find_misses(pair(10, (28.5665, 77.1031), directions=(45.0, 45.0)))
     assert misses.along_seconds[0] == pytest.approx(-10, abs=0.001)
     assert misses.across_km[0] == pytest.approx(0, abs=0.001)
+
+
+def test_miss_table_keeps_every_report():
+    # the first report has no miss, the second one is the plane that didn't move for 10 seconds at 450 knots
+    table = miss_table(pair(10, (28.5665, 77.1031)))
+    assert table.km.isna().tolist() == [True, False]
+    assert table.km[1] == pytest.approx(2.315, abs=0.001)
