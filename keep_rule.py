@@ -1,6 +1,8 @@
 """Decides by the rule in pass_marks.md whether the model takes the place of the miss check."""
 import pandas as pd
 
+from practice_marks import STATE
+
 # written into pass_marks.md before the first training
 MORE_OF_100 = 10
 JUMP_SIZES_KM = 1, 2
@@ -12,8 +14,8 @@ def decide(marks, made, lost_planes):
 
     marks is the comparison of the new way with the pass marks, made holds the made fakes of both ways, not rounded.
     """
-    missed = marks[marks.state == "not reached"].mark.str.split(".").str[0]
-    rows = [["the new way reaches marks 1 to 4", "all 4", len(marks) - len(missed), missed.empty]]
+    reached = (marks.state == STATE[True]).sum()
+    rows = [["the new way reaches marks 1 to 4", "all 4", reached, reached == 4]]
     for size in JUMP_SIZES_KM:
         jumps = made[(made.kind == "jump") & (made.size_km == size)].iloc[0]
         # rounded, because 163 and 13 of 1,500 are exactly 10 of 100 apart, but a computer gets 9.999999999999998

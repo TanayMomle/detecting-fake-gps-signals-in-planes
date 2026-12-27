@@ -15,7 +15,7 @@ def made(old_1, new_1, old_2, new_2):
 
 def test_everything_just_enough():
     # 13 and 163 of 1,500 jumps are 10 of 100 apart, 66 and 76 of 100 as well, and 5 lost planes are allowed
-    table = decide(marks(True, True, True, True), made(13 / 15, 163 / 15, 66, 76), 5)
+    table = decide(marks(True, True, True, True), made(13 / 1500 * 100, 163 / 1500 * 100, 66, 76), 5)
     assert table.state.tolist() == ["yes"] * 5
     assert table.result.tolist() == [4, 10, 10, 5, "the new way replaces the old one"]
 
