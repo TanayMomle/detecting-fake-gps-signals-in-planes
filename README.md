@@ -73,6 +73,7 @@ On the four quiet days the jump rule gives 0 wrong alarms, the miss check 11 and
 | jumps from 5 km: at least 90 of 100 caught | 93.9 | reached on the practice days |
 | drifts from 20 km: at least 90 of 100 caught | 97.9 | reached on the practice days |
 | at most 2 wrong alarms in 1,000 normal flights | 0.86 | reached on the practice days |
+| 3 or more planes within one hour on the 7 Delhi days, and nowhere else on the 13 days and 6 airports | 78 of 78 right | reached on the practice days |
 
 Without the way back the jumps of 5 km would be at 83.9 and the drifts of 20 km at 94.9. Only the final test on the closed days can prove a mark.
 
@@ -91,6 +92,41 @@ The drift check adds nobody here. It doesn't judge a plane that was silent for m
 
 All checks are blind when a plane is silent for more than 15 minutes before it shows up at the wrong place. The miss check also ignores a fake that moves a plane forward or back on its own path by up to 30 seconds of flight. That is 6.9 km at 450 knots.
 
+### A trained model, tried and not used
+
+A trained model is a program that learns its own rule from examples. I wanted to know if it finds more small fakes than the miss check. Before the first training I wrote into [pass_marks.md](pass_marks.md) when it may take the place of the miss check. I had seen a first trial of a model by then, and the file says so.
+
+The model gets 11 numbers for each two reports in a row, for example the gap, the miss, the speed the plane would need and the sum of the misses of 2 minutes. It learned on four normal days (22, 23, 24 and 27 October 2025), where half of the flights got a made fake. It is the `HistGradientBoostingClassifier` of scikit-learn: 250 small decision trees, and each one corrects mistakes of the ones before. I train five of them with different random numbers and use the average of their answers. The limit comes from three other normal days (25, 26 and 28 October), where 6 of 13,502 flights get an alarm.
+
+The old way is the three checks. In the new way the model takes the place of the miss check. Both ran on the same made fakes (caught of 100):
+
+| Size in km | Jumps, old way | Jumps, new way | Drifts, old way | Drifts, new way |
+|---|---|---|---|---|
+| 0.5 | 2.4 | 11.8 | 1.0 | 3.5 |
+| 1 | 32.0 | 58.9 | 15.7 | 31.7 |
+| 2 | 66.0 | 81.9 | 43.9 | 57.1 |
+| 3 | 86.5 | 88.1 | 70.0 | 69.5 |
+| 5 | 93.9 | 94.3 | 78.2 | 80.9 |
+| 8 | 97.6 | 98.6 | 86.1 | 90.3 |
+| 12 | 97.7 | 98.9 | 90.4 | 94.5 |
+| 20 | 99.3 | 99.8 | 97.9 | 99.2 |
+
+| | Old way | New way |
+|---|---|---|
+| flights with a wrong alarm, of 18,542 | 16 (0.86 in 1,000) | 24 (1.29 in 1,000) |
+| real planes caught, of 144 | 103 | 108 |
+| airport days marked as they should be, of 78 | 78 | 77 |
+
+The new way finds many more fakes of 1 and 2 km. But on 27 October three planes near Mumbai get an alarm within 57 minutes, two from the model and one from the drift check. That marks an airport day that may not be marked. My rule asks for every mark, so the old way stays.
+
+The first run said the opposite. After more than 2 minutes of silence the code gave the model a 0 for the sum of the misses, and it should have been empty. With this mistake all conditions were met, and the model would have taken the place of the miss check. I decided that the corrected code counts, because it does what I had asked for before any result. The numbers of the first run are in [results/first_run](results/first_run).
+
+So the decision hangs on very little. The two answers near Mumbai are 0.935 and 0.934 with a limit of 0.919. In the first run they were 0.928 and 0.929 with a limit of 0.938.
+
+- Each of the five models alone gives between 9 and 18 wrong alarms. The average of all five gives 18, as many as the worst single one.
+- The miss is by far the most useful of the 11 numbers. When I mix it up between the reports, 838 of 882 caught jumps of 1 km are lost. Miss per second costs 630 and the sum of the misses 249. Each of the other eight costs at most 75.
+- The model only learned from fakes that move the position. Near Delhi the fake signals changed the claimed speed too, and there it is less sure. One plane had a miss of 4.08 km after 6 seconds while its speed fell from 1,139 to 97 knots. The miss check gives an alarm for that. The model says 0.88, which is under its limit.
+
 ## How to run it
 
 You need Python 3.14. The commands are for PowerShell on Windows.
@@ -107,19 +143,24 @@ The flight files are too big for git. This command makes one day file from the o
 .venv\Scripts\python fetch.py 2025-11-02 data
 ```
 
-With all 13 days in `data/`, these commands make the tables and the chart in `results/` again:
+With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October in `data/more/`, these commands make the tables and the chart in `results/` again:
 
 ```
 .venv\Scripts\python coverage.py
 .venv\Scripts\python jump_results.py
 .venv\Scripts\python miss_results.py
 .venv\Scripts\python fake_results.py
+.venv\Scripts\python more_days.py
+.venv\Scripts\python model.py
+.venv\Scripts\python model_results.py
 ```
+
+`model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command always gives the same models.
 
 ## What comes next
 
-1. A trained model, which stays only if it catches the fakes that the three checks miss.
-2. One final test on 10 days from 2026 that stay closed until then.
+1. A check from outside with the height that a plane gets from GPS. No rule and no model has used it.
+2. One final test on 10 days from 2026 that stay closed until then. The old way gives the result there, and the model runs next to it as a comparison.
 
 [pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result. No mark is proved yet.
 

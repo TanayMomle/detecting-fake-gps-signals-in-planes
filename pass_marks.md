@@ -62,6 +62,8 @@ The model gets one limit. On 25, 26 and 28 October together 1 in 2,000 flights m
 
 I wrote this on 28 December 2026, before the closed days were opened. In the fair test the old way and the new way run on the same flights. The old way gives the official result for every mark. The model is shown next to it as a comparison and can't change that result.
 
+The reason: on the practice days the new way misses mark 4, so by the rule above the old way stays (`results/model_decision.csv`). A first run with a mistake in the code had said the opposite (`results/first_run/model_decision.csv`).
+
 ## Why these numbers
 
 They come from a first trial on the practice days, done before this project. The trial isn't in this repo, so nobody can check it here.
