@@ -36,6 +36,8 @@ def test_missed_table():
     missed = missed_table(table, table.iloc[:1], {"a"}, {"a"}, PLACES)
     assert missed.icao.tolist() == ["a"]
     assert missed.loc[0, ["silent_minutes", "wrong_in_a_flight", "jump_in_a_short_piece", "km_to_place_1"]].tolist() == [30, False, True, 0]
+    # its normal report was right at place 2, one degree away from the wrong one, and must not count
+    assert missed.loc[0, "km_to_place_2"] == 111.2
 
 
 def test_near_places():
@@ -45,9 +47,9 @@ def test_near_places():
 
 
 def test_missed_facts():
-    # five planes: new that day, silent for 20 minutes, 2 minutes after a normal height, 30 seconds after one,
-    # and one that had a report 1 minute before, but no normal height that day
+    # six planes: new that day, silent for 20 minutes, 2 minutes after a normal height, 1 minute after one,
+    # one that had a report 1 minute before, but no normal height that day, and one silent for exactly 15 minutes
     missed = pd.DataFrame({
-        "silent_minutes": [np.nan, 20, 2, 0.5, 1], "minutes_since_normal": [np.nan, 20, 2, 0.5, np.nan],
-        "wrong_in_a_flight": [True, False, False, True, True], "jump_in_a_short_piece": [False, True, False, False, False]})
-    assert list(missed_facts(missed).values()) == [5, 1, 1, 3, 3, 1, 1, 2, 1]
+        "silent_minutes": [np.nan, 20, 2, 1, 1, 15], "minutes_since_normal": [np.nan, 20, 2, 1, np.nan, 15],
+        "wrong_in_a_flight": [True, False, False, True, True, True], "jump_in_a_short_piece": [False, True, False, False, False, False]})
+    assert list(missed_facts(missed).values()) == [6, 1, 1, 4, 3, 2, 1, 2, 1]
