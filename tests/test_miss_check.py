@@ -1,0 +1,37 @@
+import pandas as pd
+import pytest
+
+from miss_check import find_misses
+
+DAY = pd.Timestamp("2025-11-02")
+
+
+def pair(seconds, place, start=(28.5665, 77.1031), speeds=(450.0, 450.0), directions=(90.0, 90.0), flights=(1, 1)):
+    """two reports in a row, the first one at start and the second one at place"""
+    return pd.DataFrame({
+        "icao": "800001", "flight": flights, "airport": "Delhi", "time": DAY + pd.to_timedelta([0, seconds], unit="s"),
+        "lat": [start[0], place[0]], "lon": [start[1], place[1]], "speed_kt": speeds, "direction_deg": directions,
+    })
+
+
+def test_miss_of_a_plane_that_flies_east():
+    # 450 knots are 833.4 km/h, so 2.315 km in 10 s. One degree of longitude is 97.658 km at Delhi,
+    # so the plane should be 0.0237 degrees further east. It claims to be 0.09 degrees too far north: 10.0 km
+    assert find_misses(pair(10, (28.5665, 77.1268))).km[0] == pytest.approx(0, abs=0.01)
+    assert find_misses(pair(10, (28.6565, 77.1268))).km[0] == pytest.approx(10.0, abs=0.01)
+
+
+def test_mean_of_both_reports():
+    # 360 knots are 666.72 km/h. First north, then east: the mean is 333.36 km/h to the north and as much to the east.
+    # In 60 s that makes 5.556 km each. The plane claims that it didn't move, so the miss is 5.556 x 1.4142 = 7.857 km
+    misses = find_misses(pair(60, (28.5665, 77.1031), speeds=(360.0, 360.0), directions=(0.0, 90.0)))
+    assert misses.km[0] == pytest.approx(7.857, abs=0.001)
+
+
+def test_skipped_pairs():
+    place = (28.5665, 77.1268)
+    assert len(find_misses(pair(10, place))) == 1
+    assert len(find_misses(pair(0, place))) == 0
+    assert len(find_misses(pair(10, place, speeds=(450.0, None)))) == 0
+    assert len(find_misses(pair(10, place, directions=(None, 90.0)))) == 0
+    assert len(find_misses(pair(10, place, flights=(1, 2)))) == 0
