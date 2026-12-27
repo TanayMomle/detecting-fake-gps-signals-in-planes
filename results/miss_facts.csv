@@ -1,0 +1,14 @@
+fact,value
+"29 October, misses over the first limit",71.0
+"29 October, flights with such a miss",50.0
+"08:50 and 08:51, misses over the first limit",43.0
+"08:50 and 08:51, flights with such a miss",28.0
+"08:50 and 08:51, most km to the side",0.112
+"08:50 and 08:51, most seconds behind",13.97
+"08:50 and 08:51, most seconds ahead",14.06
+"29 October, misses left after the clock rule",8.0
+"29 October, flights left after the clock rule",8.0
+"08:50 and 08:51, misses left after the clock rule",0.0
+"28 October, flights",4915.0
+"28 October, number for the final limit",1.14
+"28 October, flights with an alarm",2.0
