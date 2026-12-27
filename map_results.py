@@ -40,13 +40,14 @@ def picture_table(drawn):
         "good_km_east": good_east.round(1).where(drawn.wrong), "good_km_north": good_north.round(1).where(drawn.wrong)})
 
 
-def map_facts(drawn, wrong_reports, caught, places):
+def map_facts(drawn, wrong_reports, caught, jumped, places):
     wrong = set(drawn.icao[drawn.wrong])
     return {
         "planes on the map": drawn.icao.nunique(),
         "planes caught by the three checks": len(caught),
         "caught planes with a wrong position on the map": len(caught & wrong),
         "caught planes without a wrong position on the map": len(caught - wrong),
+        "caught planes without a big jump": len(caught - jumped),
         "other planes with a wrong position on the map": len(wrong - caught),
         "wrong positions": len(wrong_reports),
         "planes with a wrong position at the biggest crowded place": len(planes_at(wrong_reports, places.iloc[0])),
@@ -58,14 +59,16 @@ def main():
     hour = pd.read_csv(RESULTS / "busiest_hour.csv", parse_dates=["start_utc", "end_utc"]).iloc[0]
     reports = reports_of(f"{hour.start_utc:%Y-%m-%d}")
     routes = Routes(pd.concat([reports_of(day)[["icao", "lat", "lon"]] for day in ROUTE_DAYS], ignore_index=True))
-    marked = mark_wrong(reports, find_wrong_side(find_jumps(reports), routes))
+    jumps = find_wrong_side(find_jumps(reports), routes)
+    marked = mark_wrong(reports, jumps)
     drawn = near_delhi(pictures(marked[marked.time.between(hour.start_utc - OLDEST, hour.end_utc)], hour.start_utc, hour.end_utc))
     wrong = near_delhi(marked[marked.wrong & marked.time.between(hour.start_utc, hour.end_utc)])
+    jumped = set(jumps.icao[jumps.time_2.between(hour.start_utc, hour.end_utc)])
     caught = caught_planes(reports, hour.airport, hour.start_utc, hour.end_utc)
     if len(caught) != hour.planes_caught:
         raise SystemExit(f"The checks catch {len(caught)} planes, busiest_hour.csv says {hour.planes_caught}. Run gps_height_results.py again.")
 
-    save("map_facts", pd.DataFrame(map_facts(drawn, wrong, caught, pd.read_csv(RESULTS / "crowded_places.csv")).items(), columns=["fact", "value"]))
+    save("map_facts", pd.DataFrame(map_facts(drawn, wrong, caught, jumped, pd.read_csv(RESULTS / "crowded_places.csv")).items(), columns=["fact", "value"]))
     picture_table(drawn).to_csv(RESULTS / "map_pictures.csv", index=False)
     east, north = km_east_north(wrong.lat, wrong.lon)
     positions = pd.DataFrame({"km_east": east.round(1), "km_north": north.round(1)}).sort_values(["km_east", "km_north"])

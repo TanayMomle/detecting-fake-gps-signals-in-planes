@@ -3,6 +3,7 @@ planes on the map,100
 planes caught by the three checks,33
 caught planes with a wrong position on the map,18
 caught planes without a wrong position on the map,15
+caught planes without a big jump,13
 other planes with a wrong position on the map,2
 wrong positions,1403
 planes with a wrong position at the biggest crowded place,12

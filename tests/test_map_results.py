@@ -28,9 +28,9 @@ def test_map_facts():
     places = pd.DataFrame({"lat": [28.6665, 30.0], "lon": 77.1031})
     # 800002 is wrong on the map but not caught, 800003 is caught but has no wrong position
     wrong_reports = pd.DataFrame({"icao": ["800002", "800002"], "lat": [28.6665, 28.67], "lon": 77.1031})
-    facts = map_facts(drawn(), wrong_reports, {"800003"}, places)
-    assert list(facts.values()) == [2, 1, 0, 1, 1, 2, 1, 0]
-    assert list(map_facts(drawn(), wrong_reports, {"800002", "800003"}, places).values()) == [2, 2, 1, 1, 0, 2, 1, 0]
+    facts = map_facts(drawn(), wrong_reports, {"800003"}, {"800002"}, places)
+    assert list(facts.values()) == [2, 1, 0, 1, 1, 1, 2, 1, 0]
+    assert list(map_facts(drawn(), wrong_reports, {"800002", "800003"}, {"800002"}, places).values()) == [2, 2, 1, 1, 1, 0, 2, 1, 0]
 
 
 def test_caught_planes_counts_only_this_airport_and_time():
