@@ -81,3 +81,10 @@ def test_make_fakes():
 def test_same_seed_same_fakes():
     first, again, other = (make_fakes(three_flights(), "drift", 5, 2, np.random.default_rng(seed)) for seed in (1, 1, 2))
     assert first.equals(again) and not first.equals(other)
+
+
+def test_fakes_go_in_every_direction():
+    # 40 jumps have to go north and south, and east and west
+    copies = pd.concat([make_fakes(three_flights(), "jump", 5, 2, np.random.default_rng(seed)) for seed in range(20)])
+    assert copies.lat.min() < 27.99 and copies.lat.max() > 28.01
+    assert copies.lon.min() < 76.99 and copies.lon.max() > 77.01
