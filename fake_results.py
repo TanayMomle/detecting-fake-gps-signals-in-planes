@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from all_checks import before_the_end, caught_of, run_checks
+from chart import draw
 from drift_check import LIMIT_KM, drift_alarms, drift_km
 from final_limit import lowest_limit
 from jump_rule import find_jumps
@@ -45,6 +46,7 @@ def made_fakes(flights):
     whole, before = pd.DataFrame(whole).round(1), pd.DataFrame(before).round(1)
     save("made_fakes", whole)
     save("made_fakes_before_the_end", before)
+    draw(whole).savefig(RESULTS / "made_fakes.png")
     return whole, before
 
 
