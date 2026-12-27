@@ -142,6 +142,29 @@ The new way did better on made fakes, most of all on small jumps. The old way di
 
 Real fakes: 10 planes had a wrong GPS height on the 10 days, and each way caught 5 of them. On the 7 Delhi days the old way caught 183 of 290 near Delhi (63 of 100). 10 planes are too few to compare that with.
 
+### A closer look, done after the test
+
+This part was written after the test and changes no result. The numbers come from `after_the_test.py` and are in `results/after_the_test/`.
+
+The main cause of the 9 marked airport days is late time stamps. A position message has no time in it, the time is added on the ground ([ADS-B Exchange](https://streaming-docs.adsbexchange.com/guides/timestamps), another network, explains this for its own data). Near Hyderabad many reports came in late and in batches, and it looks as if they got the time of arrival. A plane then seems to stand still and to jump ahead on its own path. The miss check ignores up to 30 seconds of this. I chose the 30 after a batch on 29 October 2025 that was up to 14 seconds late. On the marked airport days the middle value lies between 31 and 44 seconds.
+
+- 513 flights got an alarm on these airport days, and 459 of them never left their own path. Another 45 left it, but also seemed to stand still shortly before at least half of their alarms. That fits a late report in a turn. Five of these 45 were read line by line, the others only sorted by this rule. The other 9 have single causes: one real wrong GPS height, one turn during a gap, and seven with a few broken or old reports.
+- On 18 November no report came in near Hyderabad from 21:28:22 to 21:28:36 in India. In the 2 seconds after that 38 came in. Around the other airports the reports went on.
+- Flights with a report more than 30 seconds off on their own path: 17 on the 18 days I knew, at most 4 at one airport on one day. On the closed days it is 367, and 293 of them are from 18 November.
+- Of the 396 caught planes 1 sent a wrong GPS height. On the seven Delhi days it was 183 of 249.
+
+So mark 4 failed because my checks take a late report for a wrong position. My data can't show why the reports were late.
+
+The judge sees no real event, only 10 single planes with a wrong GPS height. For two of them a fake signal is possible: 80152c near Bengaluru on 14 October and 885230 near Delhi in the night after 18 November. A short web search on 28 December 2026 found no report about fake GPS signals for these two dates or for Hyderabad in November 2026. The other dates were not searched.
+
+What a next version needs:
+
+- A way to tell a late report from a wrong position. Many planes near one airport that jump ahead in the same second are a sign of a late batch. The price is that a fake which moves a plane along its own path gets harder to see.
+- A way to deal with turns and waiting circles during a gap. They were behind the wrong mark at Mumbai in the rehearsal.
+- New closed days. These 10 are known now and can't be a fair test again.
+
+I built none of this and tried no other limit on these days.
+
 ## Why these numbers
 
 They come from a first trial on the practice days, done before this project. The trial isn't in this repo, so nobody can check it here.
