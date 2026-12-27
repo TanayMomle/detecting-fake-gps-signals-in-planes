@@ -55,6 +55,7 @@ They come from a first trial on the practice days, done before this project. The
 | 27 October 2025 | yes | training only |
 | 28 October 2025 | yes | setting limits only |
 | 29 October, 6, 7 and 8 November 2025 | yes | normal flights and made fakes for testing |
+| 27, 28 and 29 October 2025 | yes | in part 3 also to learn the normal routes, no limit was set with them |
 | 30 October to 5 November 2025 | yes | the 7 Delhi days |
 | 10 March, 15 July and 20 October 2026 | yes | nothing, left out of the draw for fresh days |
 | 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026 (10 days) | only the number of rows and planes | the fair test |
