@@ -4,13 +4,16 @@
 """
 from pathlib import Path
 
+from clock_error import by_minute
 from load import cut_into_flights, read_reports
-from miss_check import find_misses
+from miss_check import find_misses, over_limit
 from normal_miss import by_gap
 
 RESULTS = Path("results")
 # the only day used to see how big the miss normally is, see pass_marks.md
 NORMAL_DAY = "2025-10-27"
+# a quiet day on which planes in several cities go wrong in the same minute
+CLOCK_DAY = "2025-10-29"
 
 
 def misses_of(day):
@@ -24,6 +27,9 @@ def save(name, table):
 
 def main():
     save("miss_by_gap", by_gap(misses_of(NORMAL_DAY)))
+    first = over_limit(misses_of(CLOCK_DAY))
+    save("first_limit_minutes", by_minute(first))
+    save("first_limit_misses", first.round({"km": 3}))
 
 
 if __name__ == "__main__":

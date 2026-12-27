@@ -33,3 +33,7 @@ def limit_km(seconds):
     """the miss that is still normal after a gap of so many seconds"""
     short = START_KM + SHORT_KM_PER_SECOND * seconds
     return np.where(seconds <= SHORT_GAP_SECONDS, short, LONG_KM_PER_SECOND * seconds)
+
+
+def over_limit(misses):
+    return misses[misses.km > limit_km(misses.seconds)]
