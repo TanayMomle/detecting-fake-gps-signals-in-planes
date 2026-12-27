@@ -113,9 +113,9 @@ def sources_section():
 <ul>
 <li>Flight data: contains information from the daily archives of <a href="https://github.com/adsblol">adsb.lol</a>, which are made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. The tables made from it have the same licence.</li>
 <li>Town names: <a href="https://www.geonames.org">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
-<li>Crews reported wrong GPS data near Delhi airport in these days: <a href="https://ops.group/blog/delhi-gps-interference-new-pilot-reporting-procedure/">OPSGROUP</a>.</li>
+<li>Crews reported wrong GPS data near Delhi airport in the same week: <a href="https://ops.group/blog/delhi-gps-interference-new-pilot-reporting-procedure/">OPSGROUP</a>.</li>
 <li>The aviation minister told parliament about fake GPS signals near Delhi airport: <a href="https://www.newsonair.gov.in/civil-aviation-minister-informs-rajya-sabha-of-gps-spoofing-near-igi-airport-dgca-issues-sop">All India Radio</a>. The report names no dates.</li>
-<li>Many flights at Delhi airport were late right after these days (<a href="https://www.businesstoday.in/india/story/over-800-flights-delayed-at-delhi-airport-as-atc-system-glitch-cripples-operations-501329-2025-11-08">Business Today</a>). The government names a fault in the system for flight plans as the cause, in <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187630">a first</a> and <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187933">a second</a> release.</li>
+<li>Many flights at Delhi airport were late right after that week (<a href="https://www.businesstoday.in/india/story/over-800-flights-delayed-at-delhi-airport-as-atc-system-glitch-cripples-operations-501329-2025-11-08">Business Today</a>). The government names a fault in the system for flight plans as the cause, in <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187630">a first</a> and <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187933">a second</a> release.</li>
 <li>The code, the pass marks and the tables behind every number: <a href="{REPO}">the repo on GitHub</a>.</li>
 </ul>"""
 

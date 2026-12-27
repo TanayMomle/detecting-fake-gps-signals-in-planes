@@ -7,8 +7,9 @@ MARGIN = dict(l=48, r=8, t=56, b=48)
 
 
 def short_days(days):
-    """the day over the month, so that 13 days fit next to each other on a phone"""
-    return [f"{day.day}<br>{day:%b}" for day in pd.to_datetime(days)]
+    """the days as numbers, with the month below the first day of each month. More doesn't fit next to each other on a phone"""
+    days = pd.to_datetime(days)
+    return [f"{day.day}<br>{day:%b}" if first else str(day.day) for day, first in zip(days, days.dt.month.diff() != 0)]
 
 
 def bars_by_day(days, first, second):
@@ -16,7 +17,8 @@ def bars_by_day(days, first, second):
     chart = plain_chart()
     for (name, planes), colour in ((first, FIRST), (second, SECOND)):
         chart.add_bar(x=short_days(days), y=planes.tolist(), name=name, marker_color=colour, hovertemplate="%{y} planes<extra></extra>")
-    chart.update_xaxes(ticks="")
+    # without a fixed angle Plotly turns the days sideways on a phone, and then they cover each other
+    chart.update_xaxes(type="category", ticks="", tickangle=0, dtick=1, tickfont_size=11)
     chart.update_yaxes(title_text="planes")
     return chart.update_layout(margin=MARGIN, bargap=0.25, bargroupgap=0.08)
 

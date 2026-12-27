@@ -4,11 +4,11 @@ from page_charts import fake_sizes, jumps_by_day, late_batch, second_opinion
 
 
 def test_jumps_by_day_takes_the_highest_other_airport():
-    days = pd.DataFrame({"day": ["2025-10-31", "2025-11-01"], "Delhi": [15, 18], "Mumbai": [0, 1], "Bengaluru": [2, 0], "Hyderabad": [1, 0],
-                         "Kolkata": [0, 0], "Chennai": [0, 0], "all": [18, 19]})
+    days = pd.DataFrame({"day": ["2025-10-31", "2025-11-01", "2025-11-02"], "Delhi": [15, 18, 52], "Mumbai": [0, 1, 0], "Bengaluru": [2, 0, 0], "Hyderabad": [1, 0, 0],
+                         "Kolkata": 0, "Chennai": 0, "all": [18, 19, 52]})
     delhi, others = jumps_by_day(days).data
-    assert list(delhi.x) == ["31<br>Oct", "1<br>Nov"]
-    assert (list(delhi.y), list(others.y)) == ([15, 18], [2, 1])
+    assert list(delhi.x) == ["31<br>Oct", "1<br>Nov", "2"]
+    assert (list(delhi.y), list(others.y)) == ([15, 18, 52], [2, 1, 0])
 
 
 def test_fake_sizes_shows_all_checks_together():

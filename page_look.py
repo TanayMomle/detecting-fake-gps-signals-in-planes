@@ -24,7 +24,7 @@ def plain_chart():
     return chart
 
 
-# 32px is the free space at both sides of a phone. The map is a square of at most 540 px, so that it fits on a laptop screen together
+# 32px is the free space at both sides of a phone. The map is a square of at most 480 px, so that it fits on a laptop screen together
 # with its buttons, and the rest of each height is what its axes, legend and slider need
 STYLE = f"""
 body {{ margin: 0; background: {PAPER}; color: {INK}; font: 17px/1.55 {FONT}; }}
@@ -37,10 +37,10 @@ ul {{ padding-left: 20px; }}
 li {{ margin-bottom: 6px; }}
 a {{ color: {INK}; }}
 figure {{ margin: 18px 0 22px; }}
-figcaption {{ font-style: italic; font-size: 0.95rem; }}
-.map {{ max-width: 540px; }}
-.moving {{ height: calc(min(540px, 100vw - 32px) + 134px); }}
-.still {{ height: calc(min(540px, 100vw - 32px) - 6px); }}
+figcaption {{ font-style: italic; font-size: 0.95rem; margin-top: 8px; }}
+.map {{ max-width: 480px; }}
+.moving {{ height: calc(min(480px, 100vw - 32px) + 134px); }}
+.still {{ height: calc(min(480px, 100vw - 32px) - 6px); }}
 .chart {{ height: 340px; }}
 table {{ border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.35; margin-bottom: 14px; }}
 th, td {{ text-align: left; vertical-align: top; font-weight: normal; padding: 6px 8px 6px 0; border-bottom: 1px solid {LINE}; }}
