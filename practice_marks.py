@@ -26,5 +26,5 @@ def compare_with_marks(made, made_before_the_end, wrong_in_1000):
 
 def add_mark_4(table, airport_days, wrong):
     """adds the line for mark 4. wrong is the number of airport days that aren't marked as they should be"""
-    row = ["4. airport days marked as they should be", f"all {airport_days}", airport_days - wrong, None, STATE[wrong == 0]]
+    row = ["4. airport days marked as they should be", f"all {airport_days}", airport_days - wrong, float("nan"), STATE[wrong == 0]]
     return pd.concat([table, pd.DataFrame([row], columns=table.columns)], ignore_index=True)

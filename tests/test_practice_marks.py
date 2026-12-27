@@ -23,5 +23,8 @@ def test_too_many_wrong_alarms():
 def test_mark_4():
     # 13 days at 6 airports are 78 airport days. One wrong day is enough to miss the mark
     table = compare_with_marks(made(*[95] * 6), made(*[95] * 6), 1)
-    assert add_mark_4(table, 78, 0).iloc[3].tolist()[2:] == [78, None, "reached on the practice days"]
-    assert add_mark_4(table, 78, 1).iloc[3].tolist()[2:] == [77, None, "not reached"]
+    all_right, one_wrong = add_mark_4(table, 78, 0).iloc[3], add_mark_4(table, 78, 1).iloc[3]
+    assert (all_right.result, all_right.state) == (78, "reached on the practice days")
+    assert (one_wrong.result, one_wrong.state) == (77, "not reached")
+    # this mark has no made fakes, so there is no number without the way back
+    assert pd.isna(all_right.without_the_way_back)

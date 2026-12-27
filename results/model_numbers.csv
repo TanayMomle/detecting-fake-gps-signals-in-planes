@@ -1,0 +1,13 @@
+number,jump_1_km,jump_2_km,drift_1_km,drift_2_km
+caught before the mixing,847,1220,425,819
+gap_seconds,51,-4,65,3
+moved_km,34,16,33,36
+miss_km,808,1130,414,777
+miss_km_per_second,628,848,361,600
+needed_kmh,108,64,55,73
+speed_change_kt,20,3,21,-2
+speed_change_kt_per_second,22,0,32,7
+direction_change_deg,42,7,26,26
+sum_of_misses_km,287,179,122,119
+speed_kt,-28,1,-17,-38
+height_ft,15,-5,10,2
