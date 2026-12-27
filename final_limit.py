@@ -4,7 +4,7 @@ import numpy as np
 from clock_error import is_clock_error
 from miss_check import limit_km
 
-# 1 flight in 2,000 may get an alarm. That is a quarter of what pass mark 3 allows, the other checks need room too
+# a quarter of the 2 in 1,000 that pass mark 3 allows
 FLIGHTS_FOR_ONE_ALARM = 2000
 
 

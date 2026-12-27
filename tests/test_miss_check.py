@@ -70,3 +70,9 @@ def test_alarms():
     misses = pd.DataFrame({
         "seconds": 10, "km": [2, 2, 9], "along_seconds": [9, 6, 40], "across_km": [0.1, 1.5, 0.1]})
     assert alarms(misses).km.index.tolist() == [1, 2]
+
+
+def test_final_limit():
+    # after 10 s the final limit is 1.14 x 1.2 = 1.368 km
+    misses = pd.DataFrame({"seconds": 10, "km": [1.36, 1.37], "along_seconds": 0.0, "across_km": [1.36, 1.37]})
+    assert alarms(misses).km.tolist() == [1.37]

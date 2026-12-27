@@ -10,6 +10,8 @@ KM_PER_DEGREE = np.radians(EARTH_RADIUS_KM)
 # first limit, chosen by hand. A plane can turn during a long silence, so longer gaps get more room
 SHORT_GAP_SECONDS = 60
 START_KM, SHORT_KM_PER_SECOND, LONG_KM_PER_SECOND = 0.3, 0.09, 0.15
+# the final limit is the first limit times this number, found on 28 October 2025 by final_limit.py
+FINAL_FACTOR = 1.14
 # a very slow plane would turn a small miss into many seconds of flight
 SLOWEST_KNOTS = 60
 
@@ -46,11 +48,11 @@ def limit_km(seconds):
     return np.where(seconds <= SHORT_GAP_SECONDS, short, LONG_KM_PER_SECOND * seconds)
 
 
-def over_limit(misses):
-    return misses[misses.km > limit_km(misses.seconds)]
+def over_limit(misses, factor=1):
+    return misses[misses.km > factor * limit_km(misses.seconds)]
 
 
 def alarms(misses):
-    """misses over the limit that a clock error can't explain"""
-    over = over_limit(misses)
+    """misses over the final limit that a clock error can't explain"""
+    over = over_limit(misses, FINAL_FACTOR)
     return over[~is_clock_error(over)]
