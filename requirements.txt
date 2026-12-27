@@ -4,3 +4,4 @@ pyarrow==27.0.0
 pytest==9.2.0
 scikit-learn==1.10.0
 matplotlib==3.11.0
+plotly==7.3.0
