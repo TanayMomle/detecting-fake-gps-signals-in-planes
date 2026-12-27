@@ -1,6 +1,6 @@
 import pandas as pd
 
-from false_alarms import count_alarms
+from wrong_alarms import count_alarms
 
 
 def test_a_flight_counts_once():

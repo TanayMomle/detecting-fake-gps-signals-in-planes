@@ -7,12 +7,12 @@ from pathlib import Path
 import pandas as pd
 
 from clock_error import by_minute, reports_by_second
-from false_alarms import count_alarms
 from jump_rule import find_jumps
 from load import cut_into_flights, read_reports
 from miss_check import alarms, find_misses, over_limit
 from normal_miss import by_gap
 from real_fakes import count_catches, planes_at
+from wrong_alarms import count_alarms
 
 RESULTS = Path("results")
 # the only day used to see how big the miss normally is, see pass_marks.md
@@ -47,9 +47,9 @@ def main():
     for day in QUIET_DAYS:
         flights = cut_into_flights(reports_of(day))
         quiet[day] = flights.flight.nunique(), alarms(find_misses(flights))
-    save("false_alarm_days", count_alarms(quiet))
+    save("wrong_alarm_days", count_alarms(quiet))
     found = pd.concat(quiet[day][1] for day in QUIET_DAYS)
-    save("false_alarms", found.round({"km": 3, "along_seconds": 2, "across_km": 3}))
+    save("wrong_alarms", found.round({"km": 3, "along_seconds": 2, "across_km": 3}))
     biggest = pd.read_csv(RESULTS / "crowded_places.csv").iloc[0]
     delhi = {}
     for day in DELHI_DAYS:
