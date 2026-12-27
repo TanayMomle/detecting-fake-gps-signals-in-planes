@@ -4,7 +4,7 @@ import re
 import pytest
 from plotly.offline import get_plotlyjs_version
 
-from make_page import page
+from make_page import PAGE, page
 from page_look import WRONG
 from page_numbers import read
 
@@ -18,6 +18,11 @@ def numbers_in(finished, name):
     """what Plotly draws in the chart with this name, as it stands in the finished page"""
     start = finished.index("[", finished.index("Plotly.newPlot(", finished.index(f'id="{name}"')))
     return json.JSONDecoder().raw_decode(finished[start:])[0]
+
+
+def test_the_saved_page_is_up_to_date(finished):
+    # when this fails, a table or the code has changed after the page was made: run python make_page.py
+    assert PAGE.read_text(encoding="utf-8") == finished
 
 
 def test_there_is_no_plane_id_in_the_page(finished):
