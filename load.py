@@ -41,7 +41,3 @@ def cut_into_flights(reports):
     first = reports.drop_duplicates("flight").set_index("flight")
     airport = pd.Series(nearest_airport(first.lat, first.lon)[0], index=first.index)
     return reports.assign(airport=reports.flight.map(airport)).reset_index(drop=True)
-
-
-def load(path):
-    return cut_into_flights(read_reports(path))
