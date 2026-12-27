@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from distance import distance_km
-from drift_check import drift_km
+from drift_check import LONGEST_GAP_SECONDS, drift_km
 from miss_check import miss_table
 
 
@@ -30,8 +30,8 @@ def pair_numbers(flights):
         "speed_change_kt_per_second": speed_change / seconds,
         # from 350 to 10 degrees is a turn of 20 and not of 340
         "direction_change_deg": np.minimum(turn, 360 - turn),
-        # empty after a gap of 60 to 120 seconds. After a longer one it is 0, because no pair lies inside the last 2 minutes
-        "sum_of_misses_km": drift_km(flights),
+        # drift_km gives 0 after more than 2 minutes of silence, because then no pair lies inside its window
+        "sum_of_misses_km": np.where(miss.seconds > LONGEST_GAP_SECONDS, np.nan, drift_km(flights)),
         "speed_kt": flights.speed_kt,
         "height_ft": flights.height_ft,
     })[miss.seconds.notna()]

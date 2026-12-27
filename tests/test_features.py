@@ -39,9 +39,10 @@ def test_empty_numbers():
 
 
 def test_sum_after_a_gap():
-    # 1 km after 120 seconds: the gap lies inside the 2 minutes, so the sum is empty. After 121 seconds it lies outside, and the sum is 0
-    assert pair_numbers(reports([0, 120], [0, 1], 0.0)).sum_of_misses_km.isna().tolist() == [True]
-    assert pair_numbers(reports([0, 121], [0, 1], 0.0)).sum_of_misses_km.tolist() == [0]
+    # 1 km after 60 seconds counts. After 61, 120 and 121 seconds the sum is empty
+    assert pair_numbers(reports([0, 60], [0, 1], 0.0)).sum_of_misses_km.tolist() == pytest.approx([1], abs=1e-4)
+    for gap in (61, 120, 121):
+        assert pair_numbers(reports([0, gap], [0, 1], 0.0)).sum_of_misses_km.isna().tolist() == [True]
 
 
 def test_no_pair_between_two_flights():
