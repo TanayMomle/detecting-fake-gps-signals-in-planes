@@ -6,6 +6,9 @@ from claimed_speed import KNOTS_TO_KMH
 from distance import EARTH_RADIUS_KM
 
 KM_PER_DEGREE = np.radians(EARTH_RADIUS_KM)
+# first limit, chosen by hand. A plane can turn during a long silence, so longer gaps get more room
+SHORT_GAP_SECONDS = 60
+START_KM, SHORT_KM_PER_SECOND, LONG_KM_PER_SECOND = 0.3, 0.09, 0.15
 
 
 def find_misses(flights):
@@ -24,3 +27,9 @@ def find_misses(flights):
     misses = flights[["icao", "flight", "airport", "time"]].assign(seconds=seconds, km=np.hypot(miss_east, miss_north))
     # without a speed or a direction the miss is empty
     return misses[(now.flight == before.flight) & (seconds > 0) & misses.km.notna()].reset_index(drop=True)
+
+
+def limit_km(seconds):
+    """the miss that is still normal after a gap of so many seconds"""
+    short = START_KM + SHORT_KM_PER_SECOND * seconds
+    return np.where(seconds <= SHORT_GAP_SECONDS, short, LONG_KM_PER_SECOND * seconds)

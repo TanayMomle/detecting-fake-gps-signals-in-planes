@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from miss_check import find_misses
+from miss_check import find_misses, limit_km
 
 DAY = pd.Timestamp("2025-11-02")
 
@@ -35,3 +35,8 @@ def test_skipped_pairs():
     assert len(find_misses(pair(10, place, speeds=(450.0, None)))) == 0
     assert len(find_misses(pair(10, place, directions=(None, 90.0)))) == 0
     assert len(find_misses(pair(10, place, flights=(1, 2)))) == 0
+
+
+def test_first_limit():
+    # 10 s: 0.3 + 0.9 = 1.2 km. 60 s: 0.3 + 5.4 = 5.7 km. 61 s: 0.15 x 61 = 9.15 km. 900 s: 135 km
+    assert limit_km(pd.Series([10, 60, 61, 900])) == pytest.approx([1.2, 5.7, 9.15, 135])
