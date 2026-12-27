@@ -16,6 +16,27 @@ FINAL_FACTOR = 1.14
 SLOWEST_KNOTS = 60
 
 
+def miss_parts(flights):
+    """for each report the seconds since the last report of its flight, and the east part and the north part of its miss
+
+    Both parts are empty for the first report of a flight, without a speed or a direction, and after 0 seconds.
+    """
+    kmh, direction = flights.speed_kt * KNOTS_TO_KMH, np.radians(flights.direction_deg)
+    now = pd.DataFrame({"flight": flights.flight, "lat": flights.lat, "lon": flights.lon,
+                        "east": kmh * np.sin(direction), "north": kmh * np.cos(direction)})
+    before = now.shift()
+    seconds = flights.time.diff().dt.total_seconds().where(now.flight == before.flight)
+    hours = (seconds / 3600).where(seconds > 0)
+    # one degree of longitude gets shorter towards the poles
+    moved_east = (now.lon - before.lon) * KM_PER_DEGREE * np.cos(np.radians((now.lat + before.lat) / 2))
+    moved_north = (now.lat - before.lat) * KM_PER_DEGREE
+    return pd.DataFrame({
+        "seconds": seconds,
+        "east_km": moved_east - (now.east + before.east) / 2 * hours,
+        "north_km": moved_north - (now.north + before.north) / 2 * hours,
+    })
+
+
 def find_misses(flights):
     """one row for each two reports in a row of the same flight, with the miss of the later one in km
 
@@ -23,23 +44,13 @@ def find_misses(flights):
     across_km is the part to the side.
     """
     kmh, direction = flights.speed_kt * KNOTS_TO_KMH, np.radians(flights.direction_deg)
-    now = pd.DataFrame({"flight": flights.flight, "lat": flights.lat, "lon": flights.lon,
-                        "east": kmh * np.sin(direction), "north": kmh * np.cos(direction)})
-    before = now.shift()
-    seconds = flights.time.diff().dt.total_seconds()
-    hours = seconds / 3600
-    # one degree of longitude gets shorter towards the poles
-    moved_east = (now.lon - before.lon) * KM_PER_DEGREE * np.cos(np.radians((now.lat + before.lat) / 2))
-    moved_north = (now.lat - before.lat) * KM_PER_DEGREE
-    miss_east = moved_east - (now.east + before.east) / 2 * hours
-    miss_north = moved_north - (now.north + before.north) / 2 * hours
-    along_km = miss_east * np.sin(direction) + miss_north * np.cos(direction)
-    across_km = (miss_east * np.cos(direction) - miss_north * np.sin(direction)).abs()
+    miss = miss_parts(flights)
+    along_km = miss.east_km * np.sin(direction) + miss.north_km * np.cos(direction)
+    across_km = (miss.east_km * np.cos(direction) - miss.north_km * np.sin(direction)).abs()
     km_per_second = np.maximum(kmh, SLOWEST_KNOTS * KNOTS_TO_KMH) / 3600
     misses = flights[["icao", "flight", "airport", "time"]].assign(
-        seconds=seconds, km=np.hypot(miss_east, miss_north), along_seconds=along_km / km_per_second, across_km=across_km)
-    # without a speed or a direction the miss is empty
-    return misses[(now.flight == before.flight) & (seconds > 0) & misses.km.notna()].reset_index(drop=True)
+        seconds=miss.seconds, km=np.hypot(miss.east_km, miss.north_km), along_seconds=along_km / km_per_second, across_km=across_km)
+    return misses[misses.km.notna()].reset_index(drop=True)
 
 
 def limit_km(seconds):

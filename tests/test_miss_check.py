@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from miss_check import alarms, find_misses, limit_km, over_limit
+from miss_check import alarms, find_misses, limit_km, miss_parts, over_limit
 
 DAY = pd.Timestamp("2025-11-02")
 
@@ -88,6 +88,15 @@ def test_a_real_pair():
     assert misses.along_seconds[0] == pytest.approx(-53.65, abs=0.02)
     assert misses.across_km[0] == pytest.approx(3.080, abs=0.001)
     assert len(alarms(misses)) == 1
+
+
+def test_miss_parts():
+    # the same two reports as in test_a_real_pair: 2.677 km too far east and 3.080 km too far north after 5.99 seconds
+    parts = miss_parts(pair(5.99, (29.10773, 77.58344), start=(29.09125, 77.57013), speeds=(1139.2, 97.0), directions=(224.7, 270.0)))
+    assert parts.loc[1].tolist() == pytest.approx([5.99, 2.677, 3.080], abs=0.001)
+    # the first report has no report before it, and after 0 seconds there are seconds but no miss
+    assert parts.loc[0].isna().all()
+    assert miss_parts(pair(0, (28.5665, 77.1268))).loc[1].isna().tolist() == [False, True, True]
 
 
 def test_across_for_a_slanted_path():
