@@ -1,14 +1,20 @@
-"""Tests all checks on made fakes and on normal flights and writes the results to results/.
+"""Tests all checks on made fakes, on normal flights and on real fakes and writes the results to results/.
 
     python fake_results.py
+
+It needs results/crowded_places.csv, so run jump_results.py first.
 """
 import numpy as np
 import pandas as pd
 
 from all_checks import before_the_end, caught_of, run_checks
+from drift_check import drift_alarms
+from jump_rule import find_jumps
 from load import cut_into_flights
 from made_fakes import make_fakes
-from miss_results import QUIET_DAYS, reports_of, save
+from miss_check import alarms, find_misses
+from miss_results import DELHI_DAYS, QUIET_DAYS, RESULTS, reports_of, save
+from real_fakes import count_checks, planes_at
 from wrong_alarms import count_each_check
 
 KINDS = "jump", "drift"
@@ -38,10 +44,26 @@ def made_fakes(flights):
     save("made_fakes_before_the_end", pd.DataFrame(before).round(1))
 
 
+def real_planes():
+    biggest = pd.read_csv(RESULTS / "crowded_places.csv").iloc[0]
+    days = {}
+    for day in DELHI_DAYS:
+        reports = reports_of(day)
+        flights = cut_into_flights(reports)
+        days[day] = planes_at(reports, biggest), {
+            # the jump rule also uses the pieces that are too short to be a flight
+            "jump_rule": set(find_jumps(reports).icao),
+            "miss_check": set(alarms(find_misses(flights)).icao),
+            "drift_check": set(drift_alarms(flights).icao),
+        }
+    save("real_fakes_each_check", count_checks(days))
+
+
 def main():
     quiet = join_days({day: cut_into_flights(reports_of(day)) for day in QUIET_DAYS})
     made_fakes(quiet)
     save("wrong_alarms_each_check", count_each_check(quiet, run_checks(quiet)))
+    real_planes()
 
 
 if __name__ == "__main__":

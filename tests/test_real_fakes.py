@@ -1,6 +1,6 @@
 import pandas as pd
 
-from real_fakes import count_catches, planes_at
+from real_fakes import count_catches, count_checks, planes_at
 
 
 def test_planes_at_the_place():
@@ -20,3 +20,12 @@ def test_only_the_miss_check():
     # the jump rule misses c and d, and the miss check catches both. b is caught by both checks
     row = count_catches({"2025-11-02": (set("abcd"), set("ab"), set("bcd"))}).iloc[0]
     assert (row.missed_by_jump_rule, row.of_these_miss_check) == (2, 2)
+
+
+def test_count_checks():
+    # e was never at the place, so it doesn't count. On the first day b and c are caught, c by both checks
+    table = count_checks({
+        "2025-11-02": (set("abcd"), {"one": set("bc"), "two": set("ce")}),
+        "2025-11-03": (set("ab"), {"one": set(), "two": set("a")})})
+    assert table.columns.tolist() == ["day", "planes", "one", "two", "together"]
+    assert table.values.tolist() == [["2025-11-02", 4, 2, 1, 2], ["2025-11-03", 2, 0, 1, 1], ["all", 6, 2, 2, 3]]

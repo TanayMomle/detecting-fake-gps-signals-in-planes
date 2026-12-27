@@ -23,3 +23,13 @@ def count_catches(days):
     } for day, (there, jump, miss) in days.items()])
     table.loc[len(table)] = ["all", *table.drop(columns="day").sum()]
     return table
+
+
+def count_checks(days):
+    """takes for each day the planes at the place and for each check the planes it caught, gives one row for each day"""
+    table = pd.DataFrame([
+        {"day": day, "planes": len(there)} | {check: len(there & caught) for check, caught in checks.items()}
+        | {"together": len(there & set().union(*checks.values()))}
+        for day, (there, checks) in days.items()])
+    table.loc[len(table)] = ["all", *table.drop(columns="day").sum()]
+    return table
