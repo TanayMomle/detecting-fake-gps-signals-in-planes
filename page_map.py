@@ -1,4 +1,4 @@
-"""Draws the moving map of the web page."""
+"""Draws the two maps of the web page: the moving one and the still one with all wrong positions."""
 import plotly.graph_objects as go
 
 from jump_rule import NEAR_KM
@@ -74,3 +74,15 @@ def moving_map(table, towns):
                       currentvalue=dict(prefix="Indian time ", xanchor="right", font=dict(size=15, color=INK)),
                       steps=[dict(label=times[number], method="animate", args=[[str(number)], play(0)]) for number in times.index[::SLIDER_STEP]])])
     return chart
+
+
+def still_map(positions, towns, places, planes):
+    """all wrong positions of the hour in one picture. places are the two biggest crowded places, planes says how many claimed to be there"""
+    chart = empty_map(towns)
+    chart.add_scatter(x=positions.km_east.tolist(), y=positions.km_north.tolist(), mode="markers", hovertemplate=HOVER, showlegend=False,
+                      marker=dict(color=WRONG, size=8, symbol="diamond", opacity=0.35))
+    east, north = km_east_north(places.lat, places.lon)
+    # one name goes up and one goes down, so that they stay clear of Meerut
+    for x, y, count, down in zip(east, north, planes, (-30, 22)):
+        chart.add_annotation(x=round(x, 1), y=round(y, 1), text=f"{count} planes", ax=48, ay=down, showarrow=True, arrowhead=0, arrowwidth=1, arrowcolor=INK, standoff=7)
+    return chart.update_layout(margin=dict(l=56, r=8, t=10, b=48))

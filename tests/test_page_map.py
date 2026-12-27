@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from page_look import WRONG
-from page_map import moving_map, one_picture
+from page_map import moving_map, one_picture, still_map
 
 TOWNS = pd.read_csv("towns.csv")
 
@@ -63,3 +63,15 @@ def test_magenta_is_only_for_wrong_positions(hour):
     marked = [trace["name"] for trace in hour["data"] if WRONG in json.dumps(trace)]
     assert marked == ["wrong position"]
     assert WRONG not in json.dumps(hour["layout"])
+
+
+def test_the_still_map_shows_every_wrong_position():
+    positions = pd.read_csv("results/map_wrong_positions.csv")
+    chart = still_map(positions, TOWNS, pd.read_csv("results/crowded_places.csv").head(2), [12, 7])
+    wrong = chart.data[-1]
+    assert (list(wrong.x), list(wrong.y)) == (positions.km_east.tolist(), positions.km_north.tolist())
+    assert wrong.marker.color == WRONG
+    # the crowded place at 29.0678, 77.6579 is 54.1 km east and 55.7 km north of Delhi airport:
+    # 0.5548 degrees x 111.195 x cosine of 28.817 degrees (0.87616) = 54.05, and 0.5013 degrees x 111.195 = 55.74
+    assert [(note.text, note.x, note.y) for note in chart.layout.annotations][0] == ("12 planes", 54.1, 55.7)
+    assert chart.layout.annotations[1].text == "7 planes"
