@@ -1,0 +1,11 @@
+day,icao,type,airport,first_wrong_india,wrong_reports,silent_minutes,minutes_since_normal,caught
+2026-02-22,3c65ad,A388,Delhi,23:08:44,2,,,False
+2026-02-22,801741,A21N,Delhi,20:29:52,13,350.0,350.0,False
+2026-08-06,3c4a07,,Hyderabad,00:46:16,257,,,True
+2026-08-06,801603,A20N,Delhi,14:54:06,1,1.2,1.2,False
+2026-08-06,80180e,A21N,Mumbai,09:16:00,3,0.0,0.0,False
+2026-09-17,3c4a0f,B789,Hyderabad,01:12:55,126,83.1,83.1,False
+2026-09-17,8005d5,B738,Mumbai,17:37:47,2,0.3,0.3,True
+2026-10-14,80152c,A21N,Bengaluru,14:41:42,17,1.9,1.9,True
+2026-11-18,7041c1,B738,Kolkata,12:29:52,64,2.9,,True
+2026-11-18,885230,,Delhi,01:07:30,17,0.5,0.5,True

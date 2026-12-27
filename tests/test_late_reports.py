@@ -20,7 +20,7 @@ def test_path_table():
     # after 10 seconds the limit is 1.14 x (0.3 + 0.09 x 10) = 1.37 km. 0.55 km to the side are allowed
     misses = pd.DataFrame({
         "flight": [1, 1, 1, 2, 2, 3], "seconds": 10, "km": [1.3, 11, 12, 11, 9, 1.3],
-        "along_seconds": [5, -47, 50, 40, 1, 5], "across_km": [0.9, 0.1, 0.2, 0.1, 8.9, 0.9]})
+        "along_seconds": [5, -50, 47, 40, 1, 5], "across_km": [0.9, 0.1, 0.2, 0.1, 8.9, 0.9]})
     table = path_table(misses, [1, 2, 3])
     # the first miss of flight 1 is under the limit, so its 0.9 km don't count. Flight 3 has nothing over the limit
     assert table.loc[1].tolist() == [50, 0.2, True]
@@ -34,9 +34,9 @@ def test_stood_still():
                     # 4 seconds need 1 km, and without any movement that is 1 km too short
                     (1, "10:01:24.100", 17.09, 486), (1, "10:01:27.900", 17.09, 486),
                     # another flight at the same place
-                    (2, "10:02:40", 17.09, 486), (2, "10:03:20", 17.13, np.nan))
-    # 0.04 degree is 4.4 km, less than 5. 0.05 degree is 5.6 km. The last report takes the speed of the one before
-    assert stood_still(table).tolist() == [False, True, False, True, False, False, True]
+                    (2, "10:02:40", 17.09, 486), (2, "10:03:20", 17.13, np.nan), (2, "10:04:00", 17.17, 486))
+    # 0.04 degree is 4.4 km, less than 5. 0.05 degree is 5.6 km. Where one of two speeds is missing, the other one counts
+    assert stood_still(table).tolist() == [False, True, False, True, False, False, True, True]
 
 
 def test_stood_still_before():
