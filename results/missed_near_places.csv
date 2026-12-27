@@ -1,0 +1,6 @@
+within_25_km_of,missed,neither
+place 1,75,113
+place 2,27,2793
+place 3,56,96
+place 1 or 3,75,173
+any place,100,2797

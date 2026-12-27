@@ -1,0 +1,10 @@
+fact,planes
+missed planes,107
+first report of the day was wrong,6
+wrong right after more than 15 minutes of silence,55
+wrong with an earlier report in the last 15 minutes,46
+no normal GPS height in the last 15 minutes,65
+last normal GPS height 1 to 15 minutes before,33
+last normal GPS height at most 1 minute before,9
+wrong height only in pieces too short to be a flight,58
+the jump rule would find a jump in a short piece,19
