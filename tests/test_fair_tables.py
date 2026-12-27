@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from fair_tables import count_too_low, count_wrong_alarms, coverage, normal_flights, planes_too_low
+from fair_tables import compare_results, count_too_low, count_wrong_alarms, coverage, normal_flights, planes_too_low
+from practice_marks import add_mark_4, compare_with_marks
 
 DELHI, MUMBAI = (28.6, 77.1), (19.1, 72.9)
 
@@ -72,3 +73,21 @@ def test_count_wrong_alarms():
     assert table.loc[("some", "new_way")].tolist() == [2, 1, 500, 1, 0]
     # on both days 3 of 4 flights. They belong to plane a on two days, and its height was wrong on the first one
     assert table.loc[("all", "old_way")].tolist() == [4, 3, 750, 2, 1]
+
+
+def marks(jumps, drifts, wrong, airport_days, wrong_days):
+    made = pd.DataFrame({"kind": ["jump", "drift"], "size_km": [5, 20], "together": [jumps, drifts]})
+    return add_mark_4(compare_with_marks(made, made, wrong), airport_days, wrong_days)
+
+
+def test_compare_results():
+    # old way in the fair test: 89.93 of 100 is under 90, 95 is enough, 2.004 wrong alarms are over 2, and 60 of 60 airport days are right
+    table = compare_results({"old_way": marks(94, 98, 0.86, 78, 0), "new_way": marks(95, 99, 1.29, 78, 1)},
+                            {"old_way": marks(89.93, 95, 2.004, 60, 0), "new_way": marks(90, 85, 2, 60, 2)})
+    assert table.needed.tolist() == ["at least 90", "at least 90", "at most 2", "all"]
+    assert table.old_way_practice.tolist() == ["94.00", "98.00", "0.86", "78 of 78"]
+    assert table.old_way_fair.tolist() == ["89.93", "95.00", "2.00", "60 of 60"]
+    assert table.old_way_state.tolist() == ["failed", "passed", "failed", "passed"]
+    assert table.new_way_practice.tolist() == ["95.00", "99.00", "1.29", "77 of 78"]
+    assert table.new_way_fair.tolist() == ["90.00", "85.00", "2.00", "58 of 60"]
+    assert table.new_way_state.tolist() == ["passed", "failed", "passed", "failed"]

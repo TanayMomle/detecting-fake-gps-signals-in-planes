@@ -4,6 +4,7 @@ import pandas as pd
 from coverage import count_day, count_hours
 from gps_height import wrong_heights
 from mark_days import FEWEST_PLANES
+from practice_marks import STATE
 
 
 def coverage(days):
@@ -61,3 +62,20 @@ def count_too_low(too_low, days, caught):
     # a day without such a plane has no share, so it stays empty
     shares = {f"{way}_of_100": 100 * table[way] / table.planes.where(table.planes > 0) for way in caught}
     return table.assign(**shares).rename_axis("day").reset_index()
+
+
+def results_as_text(marks):
+    """mark 4 gets the number of airport days with it, because the practice days and the closed days have different numbers of them"""
+    airport_days = marks.needed.str.extract(r"^all (\d+)$")[0]
+    return marks.result.map("{:.2f}".format).where(airport_days.isna(), marks.result.map("{:.0f}".format) + " of " + airport_days)
+
+
+def compare_results(practice, fair):
+    """one row for each mark. Both take a table of the marks for each way, the first way is the official one"""
+    official = next(iter(fair.values()))
+    table = official[["mark"]].assign(needed=official.needed.str.replace(r"^all \d+$", "all", regex=True))
+    for way, marks in fair.items():
+        table[f"{way}_practice"] = results_as_text(practice[way]).to_numpy()
+        table[f"{way}_fair"] = results_as_text(marks)
+        table[f"{way}_state"] = marks.state.map({STATE[True]: "passed", STATE[False]: "failed"})
+    return table
