@@ -54,9 +54,9 @@ def test_limits():
 
 
 def test_only_the_highest_answer_of_a_flight_counts():
-    # flight 1 has 3 high answers but is one flight. With 2,000 flights 1 may get an alarm, so flight 2 sets the limit
+    # flight 1 has two high answers and a low one, and counts once with 0.9. With 2,000 flights 1 may get an alarm, so flight 2 sets the limit
     flights = pd.DataFrame({"flight": [1, 1, 1, *range(2, 2001)], "time": pd.Timestamp("2025-10-25")})
-    table = pd.DataFrame({"average": [0.9, 0.8, 0.7, 0.6] + [0.1] * 1998})
+    table = pd.DataFrame({"average": [0.9, 0.8, 0.05, 0.6] + [0.1] * 1998})
     assert find_limits(table, flights).average == 0.6
 
 
