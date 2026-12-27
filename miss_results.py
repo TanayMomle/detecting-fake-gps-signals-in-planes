@@ -29,7 +29,7 @@ def main():
     save("miss_by_gap", by_gap(misses_of(NORMAL_DAY)))
     first = over_limit(misses_of(CLOCK_DAY))
     save("first_limit_minutes", by_minute(first))
-    save("first_limit_misses", first.round({"km": 3}))
+    save("first_limit_misses", first.round({"km": 3, "along_seconds": 2, "across_km": 3}))
 
 
 if __name__ == "__main__":

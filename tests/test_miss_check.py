@@ -46,3 +46,19 @@ def test_over_the_limit():
     # after 10 s a miss of exactly 1.2 km is still allowed
     misses = pd.DataFrame({"seconds": [10, 10, 61], "km": [1.2, 1.21, 9.1]})
     assert over_limit(misses).km.tolist() == [1.21]
+
+
+def test_along_and_across():
+    # the plane should be 0.0237 degrees further east. It claims 0.0474, that is 2.315 km too far ahead,
+    # and 0.01 degrees too far north, that is 1.112 km to the side. At 450 knots 2.315 km are 10 seconds of flight
+    ahead = find_misses(pair(10, (28.5765, 77.1505)))
+    assert ahead.along_seconds[0] == pytest.approx(10, abs=0.02)
+    assert ahead.across_km[0] == pytest.approx(1.112, abs=0.001)
+    # a plane that didn't move is 10 seconds behind
+    assert find_misses(pair(10, (28.5665, 77.1031))).along_seconds[0] == pytest.approx(-10, abs=0.02)
+
+
+def test_slow_planes_count_as_60_knots():
+    # at 0 knots the plane should stay. 0.01 degrees north are 1.112 km, at 60 knots (0.030867 km/s) that takes 36.02 s
+    misses = find_misses(pair(10, (28.5765, 77.1031), speeds=(0.0, 0.0), directions=(0.0, 0.0)))
+    assert misses.along_seconds[0] == pytest.approx(36.02, abs=0.01)
