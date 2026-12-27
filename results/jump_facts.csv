@@ -1,0 +1,24 @@
+fact,value
+jumps,256
+planes caught,161
+jumps near Delhi,255
+planes caught near Delhi,160
+"first jump near Delhi, Indian time",2025-10-30 14:39:09
+"last jump near Delhi, Indian time",2025-11-05 12:08:15
+jumps near Delhi to the wrong side,177
+jumps near Delhi back to the right side,77
+jumps near Delhi with unknown wrong side,1
+jumps near Delhi with at most 20 planes on both sides,9
+wrong positions near Delhi,254
+planes with a wrong position near Delhi,159
+wrong positions outside the crowded places,18
+km from the biggest crowded place to Meerut,10.8
+"median claimed speed on the wrong side, knots",97.8
+"median claimed speed on the right side, knots",246.2
+share of wrong side speeds that are a multiple of 10 m/s,0.729
+share of right side speeds that are a multiple of 10 m/s,0.092
+pairs of planes in a wrong place within 10 seconds,46
+median km between their wrong positions,0.092
+"median difference of their wrong side speeds, knots",0.4
+"median difference of their right side speeds, knots",48.2
+"median difference of their heights, ft",3287.5
