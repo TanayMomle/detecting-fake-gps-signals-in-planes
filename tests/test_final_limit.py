@@ -1,6 +1,6 @@
 import pandas as pd
 
-from final_limit import factor_for, lowest_limit
+from final_limit import factor_for, highest_without_alarm, lowest_limit
 
 
 def test_lowest_limit():
@@ -8,6 +8,11 @@ def test_lowest_limit():
     assert lowest_limit(pd.Series([1.0, 9.0, 4.321, 7.0]), 4000) == 4.33
     # in 3,999 flights only 1 may get an alarm
     assert lowest_limit(pd.Series([1.0, 9.0, 4.321, 7.0]), 3999) == 7
+
+
+def test_highest_without_alarm():
+    # in 4,000 flights 2 may get an alarm, so the third highest value is the first one without. It isn't rounded
+    assert highest_without_alarm(pd.Series([0.2, 0.99, 0.98765, 0.999]), 4000) == 0.98765
 
 
 def test_factor():
