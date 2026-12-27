@@ -281,6 +281,24 @@ On 18 November one batch is easy to see (`results/after_the_test/one_late_batch.
 
 10 planes had a wrong GPS height on the closed days, far too few near one airport for a real event. For two of them a fake signal is possible, one near Bengaluru on 14 October and one near Delhi in the night after 18 November. A short web search on 28 December 2026 found no report about fake signals for these two dates. The judge names no real event, so there was no event to look up.
 
+## The web page
+
+`make_page.py` writes `docs/index.html`, one page that shows the project. Python writes all of it with [Plotly](https://plotly.com/python/), a free library for charts. The page isn't online yet.
+
+Its moving map replays the hour in which the checks caught the most planes near Delhi: 2 November 2025 from 16:59 to 17:59 in India. A position on the map is wrong from a jump to the wrong side until the plane jumps back. When the data doesn't show which side was wrong, the plane isn't marked.
+
+| In this hour | Planes |
+|---|---|
+| on the map | 100 |
+| caught by the three checks | 33 |
+| caught, with a wrong position on the map | 18 |
+| caught, without a wrong position on the map | 15 |
+| not caught, with a wrong position on the map | 2 |
+
+13 of the 15 had no jump of more than 20 km, so only the miss check or the drift check saw them. For 1 plane the side is unknown, and 1 has only a jump back. The 2 planes in the last line sent too few reports in this hour to count as a flight. The numbers are in `results/map_facts.csv`.
+
+The map knows only jumps of more than 20 km. As far as the data shows, one plane came back with a jump of 10.6 km. It stays marked for 77 more seconds, until it goes silent.
+
 ## How to run it
 
 You need Python 3.14. The commands are for PowerShell on Windows.
@@ -325,9 +343,16 @@ The tables of the closer look need the 13 days, the five days in `data/more/` an
 .venv\Scripts\python after_the_test.py
 ```
 
+The web page needs the tables in `results/` and `towns.csv`. The first command reads the day files and makes the tables for the map in about 5 seconds, the second one writes the page:
+
+```
+.venv\Scripts\python map_results.py
+.venv\Scripts\python make_page.py
+```
+
 ## What comes next
 
-A web page that replays the hour with the most planes caught near Delhi: 2 November 2025 from 16:59:38 to 17:59:38 in India, with 33 planes (`results/busiest_hour.csv`).
+A next version has to notice when many reports arrive late together, because that is why mark 4 failed. It then needs new closed days for its test, and some of them should have a real event.
 
 [pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result, and the result of the fair test is in it.
 
