@@ -6,6 +6,8 @@ from miss_check import miss_parts
 WINDOW = np.timedelta64(2, "m")
 # after a longer silence a normal plane can have a big miss, see results/miss_by_gap.csv
 LONGEST_GAP_SECONDS = 60
+# found on 28 October 2025, see final_limit.py
+LIMIT_KM = 5.63
 
 
 def drift_km(flights):
@@ -24,3 +26,8 @@ def drift_km(flights):
         east, north, long_gaps = (total - total[first]).T
         km[rows] = np.where(long_gaps == 0, np.hypot(east, north), np.nan)
     return km
+
+
+def drift_alarms(flights):
+    """the reports with a sum over the limit"""
+    return flights[drift_km(flights) > LIMIT_KM]

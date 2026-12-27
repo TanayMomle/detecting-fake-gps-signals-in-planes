@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from drift_check import drift_km
+from drift_check import drift_alarms, drift_km
 
 
 def flight(seconds, north_km, east_km=0, number=1):
@@ -54,3 +54,13 @@ def test_each_flight_starts_again():
     # the second flight begins 5 km away and doesn't move
     both = pd.concat([flight([0, 10], [0, 1]), flight([20, 30], [5, 5], number=2)], ignore_index=True)
     assert drift_km(both).tolist() == pytest.approx([0, 1, 0, 0], abs=1e-6)
+
+
+def test_drift_alarms():
+    # 0.5 km every 10 seconds. After 110 seconds the sum is 5.5 km, after 120 seconds 6 km, and that is over 5.63
+    seconds = np.arange(0, 131, 10)
+    assert len(drift_alarms(flight(seconds[:12], seconds[:12] / 20))) == 0
+    assert drift_alarms(flight(seconds, seconds / 20)).time.dt.minute.tolist() == [2, 2]
+    # a jump of 5.62 km is allowed and one of 5.64 km isn't
+    assert len(drift_alarms(flight([0, 10], [0, 5.62]))) == 0
+    assert len(drift_alarms(flight([0, 10], [0, 5.64]))) == 1
