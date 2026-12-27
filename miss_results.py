@@ -39,8 +39,8 @@ def misses_of(day):
     return find_misses(cut_into_flights(reports_of(day)))
 
 
-def save(name, table):
-    table.to_csv(RESULTS / f"{name}.csv", index=False)
+def save(name, table, folder=RESULTS):
+    table.to_csv(folder / f"{name}.csv", index=False)
     print(f"\n{name}.csv\n{table.to_string(index=False)}")
 
 
