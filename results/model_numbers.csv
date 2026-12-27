@@ -1,13 +1,13 @@
 number,jump_1_km,jump_2_km,drift_1_km,drift_2_km
-caught before the mixing,847,1220,425,819
-gap_seconds,51,-4,65,3
-moved_km,34,16,33,36
-miss_km,808,1130,414,777
-miss_km_per_second,628,848,361,600
-needed_kmh,108,64,55,73
-speed_change_kt,20,3,21,-2
-speed_change_kt_per_second,22,0,32,7
-direction_change_deg,42,7,26,26
-sum_of_misses_km,287,179,122,119
-speed_kt,-28,1,-17,-38
-height_ft,15,-5,10,2
+caught before the mixing,882,1228,474,857
+gap_seconds,42,-5,55,10
+moved_km,22,14,26,37
+miss_km,838,1117,461,808
+miss_km_per_second,630,806,387,602
+needed_kmh,75,32,62,57
+speed_change_kt,19,3,30,8
+speed_change_kt_per_second,25,-2,22,7
+direction_change_deg,32,1,20,28
+sum_of_misses_km,249,145,126,113
+speed_kt,-20,-1,-17,-36
+height_ft,13,-6,-3,-3

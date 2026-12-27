@@ -3,7 +3,7 @@ old_way,"1. jumps from 5 km, caught of 100",at least 90,93.87,83.93,reached on t
 old_way,"2. drifts from 20 km, caught of 100",at least 90,97.87,94.93,reached on the practice days
 old_way,"3. wrong alarms in 1,000 normal flights",at most 2,0.86,,reached on the practice days
 old_way,4. airport days marked as they should be,all 78,78.0,,reached on the practice days
-new_way,"1. jumps from 5 km, caught of 100",at least 90,94.47,85.27,reached on the practice days
-new_way,"2. drifts from 20 km, caught of 100",at least 90,99.0,97.47,reached on the practice days
-new_way,"3. wrong alarms in 1,000 normal flights",at most 2,1.19,,reached on the practice days
-new_way,4. airport days marked as they should be,all 78,78.0,,reached on the practice days
+new_way,"1. jumps from 5 km, caught of 100",at least 90,94.33,84.93,reached on the practice days
+new_way,"2. drifts from 20 km, caught of 100",at least 90,99.2,97.67,reached on the practice days
+new_way,"3. wrong alarms in 1,000 normal flights",at most 2,1.29,,reached on the practice days
+new_way,4. airport days marked as they should be,all 78,77.0,,not reached

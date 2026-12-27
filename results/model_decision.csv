@@ -1,6 +1,6 @@
 condition,needed,result,state
-the new way reaches marks 1 to 4,all 4,4,yes
-more made jumps of 1 km caught of 100,at least 10,24.6,yes
-more made jumps of 2 km caught of 100,at least 10,15.333333,yes
-real planes lost of 144,at most 5,2,yes
-decision,yes in every line,the new way replaces the old one,yes
+the new way reaches marks 1 to 4,all 4,3,no
+more made jumps of 1 km caught of 100,at least 10,26.933333,yes
+more made jumps of 2 km caught of 100,at least 10,15.933333,yes
+real planes lost of 144,at most 5,1,yes
+decision,yes in every line,the old way stays,no
