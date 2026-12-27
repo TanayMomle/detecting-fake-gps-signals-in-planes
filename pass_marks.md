@@ -1,6 +1,6 @@
 # Pass marks
 
-Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. On 28 December 2026 I added five more days, the rule for a trained model and the exact meaning of mark 4, before any training in this project and before any count for mark 4. Later on the same day I wrote the rules of the fair test, before the closed days were opened and before its code existed. The numbers in the marks did not change.
+Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. On 28 December 2026 I added five more days, the rule for a trained model and the exact meaning of mark 4, before any training in this project and before any count for mark 4. Later on the same day I wrote the rules of the fair test, before the closed days were opened and before its code existed. The numbers in the marks did not change. The result of the fair test is below, under "Result of the fair test".
 
 ## The marks
 
@@ -92,6 +92,56 @@ The code for the fair test is commit `b8e6ad04dbcb7570361f64af3ba59dc4ce4526a0` 
 
 The trained model isn't in git. `python model.py` makes it again. The file `data/model.joblib` that I use has the SHA-256 `365abb2bcc172312b25bc16d03d0b2829e1501b50dec6de5167a84288467f7a5`, and a second training gave the same file.
 
+## Result of the fair test
+
+I opened the 10 closed days on 28 December 2026. Before that I checked that the code was the same as in the frozen commit, that both fingerprints were right and that all 175 tests passed. The program ran one time and didn't crash. The tables are in `results/fair_test/`, and I pushed them (commit `f4dbae2`) before I looked at any detail.
+
+The official result, from the old way:
+
+| Mark | Needed | Practice days | Closed days | |
+|---|---|---|---|---|
+| 1. jumps from 5 km, caught of 100 | at least 90 | 93.87 | 93.80 | passed |
+| 2. drifts from 20 km, caught of 100 | at least 90 | 97.87 | 97.00 | passed |
+| 3. wrong alarms in 1,000 normal flights | at most 2 | 0.86 | 1.34 | passed |
+| 4. airport days marked as they should be | all | 78 of 78 | 51 of 60 | failed |
+| 5. the closed days are used once | one run | | one run | passed |
+
+Mark 4 failed. The judge sees no real event on the 10 days, so no airport day should be marked. The old way marks 9: Hyderabad on 6 August, 17 September, 22 September, 14 October, 7 November and 18 November, Chennai on 6 August and 18 November, and Bengaluru on 18 November. On 18 November near Hyderabad it caught 49 planes within one hour.
+
+Mark 3 has to be read together with this. The rule leaves out all flights of marked airport days, here 5,533 of 46,522. With all airport days 568 of 46,522 flights get an alarm, which is 12.21 in 1,000. If the judge is right about all 9 airport days, that is far more than the mark allows.
+
+What held and what got worse, for the old way:
+
+| | Practice days | Closed days |
+|---|---|---|
+| made jumps of 5 km caught, of 100 | 93.9 | 93.8 |
+| the same without the way back | 83.9 | 83.7 |
+| made drifts of 20 km caught, of 100 | 97.9 | 97.0 |
+| the same without the way back | 94.9 | 94.5 |
+| made jumps of 2 km caught, of 100 | 66.0 | 63.9 |
+| made jumps of 1 km caught, of 100 | 32.0 | 25.9 |
+| wrong alarms in 1,000 normal flights | 0.86 | 1.34 |
+| airport days marked by mistake | 0 of 71 | 9 of 60 |
+
+A share near 90 can be off by about 1.5 by chance, a share near 26 by about 2.2. So the made fakes from 5 km up held, and the jumps of 1 km got worse. The step from 0.86 to 1.34 wrong alarms (16 flights then, 55 now) is small enough to be chance. The airport days got much worse.
+
+The old way and the new way (with the trained model) on the closed days:
+
+| | Old way (official) | New way |
+|---|---|---|
+| made jumps of 1 km caught, of 100 | 25.9 | 58.8 |
+| made jumps of 2 km caught, of 100 | 63.9 | 80.1 |
+| made jumps of 5 km caught, of 100 (mark 1) | 93.8, passed | 94.5, passed |
+| made drifts of 20 km caught, of 100 (mark 2) | 97.0, passed | 98.7, passed |
+| wrong alarms in 1,000 normal flights (mark 3) | 1.34, passed | 1.81, passed |
+| wrong alarms in 1,000 with all airport days | 12.21 | 13.37 |
+| airport days right (mark 4) | 51 of 60, failed | 50 of 60, failed |
+| planes with a wrong GPS height caught | 5 of 10 | 5 of 10 |
+
+The new way did better on made fakes, most of all on small jumps. The old way did better on normal flights: 55 wrong alarms where the new way has 74, and one airport day less marked by mistake. Both miss mark 4. The old way stays the official method.
+
+Real fakes: 10 planes had a wrong GPS height on the 10 days, and each way caught 5 of them. On the 7 Delhi days the old way caught 183 of 290 near Delhi (63 of 100). 10 planes are too few to compare that with.
+
 ## Why these numbers
 
 They come from a first trial on the practice days, done before this project. The trial isn't in this repo, so nobody can check it here.
@@ -113,9 +163,9 @@ They come from a first trial on the practice days, done before this project. The
 | 27, 28 and 29 October 2025 | yes | in part 3 also to learn the normal routes, no limit was set with them |
 | 30 October to 5 November 2025 | yes | the 7 Delhi days |
 | 10 March, 15 July and 20 October 2026 | yes | nothing, left out of the draw for fresh days |
-| 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026 (10 days) | only the number of rows and planes | the fair test |
+| 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026 (10 days) | only the number of rows and planes. Opened on 28 December 2026 for the fair test | the fair test |
 
-The 10 fresh days were drawn at random from all 2026 days up to 30 November. Nobody has searched them for fake signals.
+The 10 fresh days were drawn at random from all 2026 days up to 30 November. Nobody had searched them for fake signals before the fair test.
 
 On 28 December 2026 I also ran the rehearsal of the fair test on 22 to 26 October 2025. The old way missed mark 4 there (29 of 30 airport days, `results/rehearsal/marks.csv`). A small trial outside this repo had run the three checks on these five days before and had shown the same mistake. No limit, no rule and no mark was changed after it.
 
