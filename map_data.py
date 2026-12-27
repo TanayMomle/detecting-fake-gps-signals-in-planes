@@ -2,6 +2,7 @@
 import numpy as np
 
 from distance import AIRPORTS, EARTH_RADIUS_KM
+from jump_rule import LONGEST_GAP
 
 KM_PER_DEGREE = EARTH_RADIUS_KM * np.pi / 180
 
@@ -12,3 +13,14 @@ def km_east_north(lat, lon, airport="Delhi"):
     # degrees of longitude get narrower to the north, so take the width in the middle between both places
     width = np.cos(np.radians((lat + airport_lat) / 2))
     return (lon - airport_lon) * width * KM_PER_DEGREE, (lat - airport_lat) * KM_PER_DEGREE
+
+
+def mark_wrong(reports, jumps):
+    """adds wrong, True from a jump to the wrong side until the plane jumps back, and the last place before that made sense"""
+    landing = jumps.rename(columns={"time_2": "time", "lat_2": "lat", "lon_2": "lon"})[["icao", "time", "lat", "lon", "wrong_side"]]
+    reports = reports.merge(landing.drop_duplicates(), how="left", on=["icao", "time", "lat", "lon"])
+    # after a long silence the jump rule can't see a jump back, so nobody knows if the plane is still wrong
+    fresh_start = (reports.icao != reports.icao.shift()) | (reports.time.diff() >= LONGEST_GAP)
+    # a jump back and a jump with an unknown side both end it
+    wrong = (reports.wrong_side == "2").where(reports.wrong_side.notna() | fresh_start).ffill().astype(bool)
+    return reports.assign(wrong=wrong, good_lat=reports.lat.where(~wrong).ffill(), good_lon=reports.lon.where(~wrong).ffill())

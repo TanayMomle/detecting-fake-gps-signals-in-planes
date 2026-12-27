@@ -1,7 +1,11 @@
+import pandas as pd
 import pytest
 
 from distance import AIRPORTS, distance_km
-from map_data import km_east_north
+from jump_rule import find_jumps
+from map_data import km_east_north, mark_wrong
+
+T = pd.Timestamp("2025-11-02 12:00")
 
 
 def test_km_east_and_north():
@@ -17,3 +21,47 @@ def test_the_flat_map_keeps_the_distance():
     # a corner of the map, about 150 km from the airport
     east, north = km_east_north(29.52, 78.19)
     assert (east**2 + north**2) ** 0.5 == pytest.approx(distance_km(29.52, 78.19, *AIRPORTS["Delhi"]), abs=0.1)
+
+
+def reports_at(*places, icao="800001"):
+    """one plane at these minutes and latitudes, all at longitude 77"""
+    minutes, lats = zip(*places)
+    return pd.DataFrame({"icao": icao, "type": "A20N", "time": [T + pd.Timedelta(minutes=m) for m in minutes], "lat": lats, "lon": 77.0,
+                         "height_ft": 3000, "speed_kt": 200.0, "direction_deg": 90.0})
+
+
+def wrong_of(reports, *sides):
+    return mark_wrong(reports, find_jumps(reports).assign(wrong_side=list(sides)))
+
+
+def test_wrong_from_the_jump_until_the_jump_back():
+    # one degree is 111 km, so 28.0 to 28.5 in a minute is a jump of 55.6 km, and so is the way back
+    found = wrong_of(reports_at((0, 28.0), (1, 28.5), (2, 28.51), (3, 28.02), (4, 28.03)), "2", "1")
+    assert found.wrong.tolist() == [False, True, True, False, False]
+    # the line on the map starts at the last place that made sense
+    assert found.good_lat.tolist() == [28.0, 28.0, 28.0, 28.02, 28.03]
+
+
+def test_a_jump_with_an_unknown_side_is_not_called_wrong():
+    assert wrong_of(reports_at((0, 28.0), (1, 28.5), (2, 28.51)), "unknown").wrong.tolist() == [False] * 3
+    # it also ends a wrong position, because then nobody knows any more
+    assert wrong_of(reports_at((0, 28.0), (1, 28.5), (2, 29.0)), "2", "unknown").wrong.tolist() == [False, True, False]
+
+
+def test_a_second_jump_to_a_wrong_place_stays_wrong():
+    found = wrong_of(reports_at((0, 28.0), (1, 28.5), (2, 29.0)), "2", "2")
+    assert found.wrong.tolist() == [False, True, True]
+    assert found.good_lat.tolist() == [28.0] * 3
+
+
+def test_a_silence_of_15_minutes_ends_it():
+    # 14.9 minutes after the jump the plane still counts as wrong, 15 minutes after it no more
+    assert wrong_of(reports_at((0, 28.0), (1, 28.5), (15.9, 28.5)), "2").wrong.tolist() == [False, True, True]
+    assert wrong_of(reports_at((0, 28.0), (1, 28.5), (16, 28.5)), "2").wrong.tolist() == [False, True, False]
+
+
+def test_a_wrong_plane_does_not_make_the_next_plane_wrong():
+    both = pd.concat([reports_at((0, 28.0), (1, 28.5)), reports_at((2, 28.5), (3, 28.51), icao="800002")], ignore_index=True)
+    found = wrong_of(both, "2")
+    assert found.wrong.tolist() == [False, True, False, False]
+    assert found.good_lat.tolist() == [28.0, 28.0, 28.5, 28.51]
