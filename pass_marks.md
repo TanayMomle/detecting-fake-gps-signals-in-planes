@@ -58,6 +58,10 @@ I set the 10 and the 5 after a first trial of a model, so they prove less than n
 
 The model gets one limit. On 25, 26 and 28 October together 1 in 2,000 flights may get an alarm from it. I use three days because with one day the limit hangs on 2 flights, and in the first trial the number of wrong alarms then changed a lot with the random start. The three simple checks keep the limits they have.
 
+## Both ways in the fair test
+
+I wrote this on 28 December 2026, before the closed days were opened. In the fair test the old way and the new way run on the same flights. The old way gives the official result for every mark. The model is shown next to it as a comparison and can't change that result.
+
 ## Why these numbers
 
 They come from a first trial on the practice days, done before this project. The trial isn't in this repo, so nobody can check it here.
