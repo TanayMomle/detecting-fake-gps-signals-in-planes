@@ -15,7 +15,8 @@ def lines_of_plane(reports, icao, first, last):
     seconds = plane.time.diff().dt.total_seconds()
     lines = pd.DataFrame({
         "time_india": (plane.time + INDIA).dt.strftime("%H:%M:%S"), "lat": plane.lat, "lon": plane.lon,
-        "height_ft": plane.height_ft, "claimed_kmh": (plane.speed_kt * KNOTS_TO_KMH).round(),
+        "height_ft": plane.height_ft, "gps_height_ft": plane.gps_height_ft,
+        "claimed_kmh": (plane.speed_kt * KNOTS_TO_KMH).round(),
         "needed_kmh": (distance_km(before.lat, before.lon, plane.lat, plane.lon) / seconds * 3600).round(),
         "seconds": seconds.round(2),
     })
