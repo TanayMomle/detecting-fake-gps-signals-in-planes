@@ -59,8 +59,8 @@ def count_too_low(too_low, days, caught):
     table = pd.DataFrame({"planes": 1} | {way: too_low.isin(planes).astype(int) for way, planes in caught.items()}, index=too_low.get_level_values("day"))
     table = table.groupby(level="day").sum().reindex(days, fill_value=0)
     table.loc["all"] = table.sum()
-    # a day without such a plane has no share, so it stays empty
-    shares = {f"{way}_of_100": 100 * table[way] / table.planes.where(table.planes > 0) for way in caught}
+    # a day without such a plane has no share, so it stays empty (0 divided by 0)
+    shares = {f"{way}_of_100": 100 * table[way] / table.planes for way in caught}
     return table.assign(**shares).rename_axis("day").reset_index()
 
 

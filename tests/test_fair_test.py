@@ -32,10 +32,11 @@ def result(monkeypatch):
         monkeypatch.setattr(module, "FAKES", 2)
     for module in (fair_test, model_results):
         monkeypatch.setattr(module, "AT_ONCE", 1)
-    # day 1: three planes at Delhi jump 30 km and get a wrong GPS height. At Mumbai one of 4 planes jumps, and its height is wrong too
+    # day 1: three planes at Delhi jump 30 km and get a wrong GPS height. At Mumbai one of 4 planes jumps 3 km, and its height is wrong too.
+    # Only the miss check of the old way sees 3 km
     first = pd.concat([plane(icao, "2026-01-05", DELHI, 30, -3150) for icao in ("a", "b", "c")]
-                      + [plane("d", "2026-01-05", MUMBAI, 30, -3150)] + [plane(icao, "2026-01-05", MUMBAI) for icao in ("e", "f", "g")], ignore_index=True)
-    # day 2: three planes at Delhi jump 3 km, which only the miss check of the old way sees. Their height is fine, so there is no real event
+                      + [plane("d", "2026-01-05", MUMBAI, 3, -3150)] + [plane(icao, "2026-01-05", MUMBAI) for icao in ("e", "f", "g")], ignore_index=True)
+    # day 2: three planes at Delhi jump 3 km. Their height is fine, so there is no real event
     second = pd.concat([plane(icao, "2026-01-06", DELHI, 3) for icao in ("a", "b", "c")] + [plane("h", "2026-01-06", MUMBAI)], ignore_index=True)
     made = pd.DataFrame({"kind": ["jump", "drift"], "size_km": [5, 20], "together": 95.0})
     practice = add_mark_4(compare_with_marks(made, made, 1), 78, 0)
@@ -50,21 +51,24 @@ def test_run(monkeypatch):
     marked = tables["marked_airport_days"].set_index(["way", "day"])
     assert marked.loc[("old_way", "2026-01-05")].tolist() == [3, 1, 0, 0, 0, 0]
     assert marked.loc[("old_way", "2026-01-06")].tolist() == [3, 0, 0, 0, 0, 0]
+    assert marked.loc[("new_way", "2026-01-05")].tolist() == [3, 0, 0, 0, 0, 0]
     assert marked.loc[("new_way", "2026-01-06")].tolist() == [0] * 6
     # both Delhi days are marked, so the normal flights are the 4 and 1 at Mumbai. One of these 5 has an alarm and a wrong height
     wrong = tables["wrong_alarms"].set_index(["flights_of", "check"])
     assert wrong.loc[("airport days without a mark", "old_way")].tolist() == [5, 1, 200, 1, 1]
-    # with all 11 flights the old way has 7 alarms, 4 of them with a wrong height, and the new way misses the 3 km jumps
+    assert wrong.loc[("airport days without a mark", "new_way")].tolist() == [5, 0, 0, 0, 0]
+    # with all 11 flights the old way has 7 alarms, 4 of them with a wrong height. The new way only has the three jumps of 30 km
     assert wrong.loc[("all airport days", "old_way")].tolist() == [11, 7, 636.36, 7, 4]
-    assert wrong.loc[("all airport days", "new_way")].tolist() == [11, 4, 363.64, 4, 4]
+    assert wrong.loc[("all airport days", "new_way")].tolist() == [11, 3, 272.73, 3, 3]
     judge = tables["judge"].set_index("day")
     assert judge.loc["2026-01-05"].tolist() == [3, 1, 0, 0, 0, 0] and judge.loc["2026-01-06"].tolist() == [0] * 6
-    assert tables["wrong_gps_heights"].set_index("day").loc["all"].tolist() == [4, 4, 4, 100, 100]
+    assert tables["wrong_gps_heights"].set_index("day").loc["all"].tolist() == [4, 4, 3, 100, 75]
     # 2 days at 6 airports are 12 airport days. The old way marks Delhi on day 2 although there was no event, the new way gets all right
     marks = tables["marks"].set_index("mark")
     assert marks.old_way_fair.iloc[3] == "11 of 12" and marks.old_way_state.iloc[3] == "failed"
     assert marks.new_way_fair.iloc[3] == "12 of 12" and marks.new_way_state.iloc[3] == "passed"
     assert marks.old_way_fair.iloc[2] == "200.00" and marks.old_way_state.iloc[2] == "failed"
+    assert marks.new_way_fair.iloc[2] == "0.00" and marks.new_way_state.iloc[2] == "passed"
 
 
 def test_the_fakes_go_into_normal_flights(monkeypatch):

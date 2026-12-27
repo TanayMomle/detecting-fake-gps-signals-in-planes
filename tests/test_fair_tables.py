@@ -22,6 +22,9 @@ def test_coverage():
     assert table.loc[("2026-01-05", "Delhi")].tolist() == [2, 85, 2, 22]
     assert table.loc[("2026-01-05", "Mumbai")].tolist() == [1, 40, 1, 23]
     assert table.loc[("2026-01-05", "Chennai")].tolist() == [0, 0, 0, 24]
+    # a plane with a report every hour leaves no hour without data
+    hourly = plane("c", "2026-01-06 00:30", DELHI, 24).assign(time=pd.Timestamp("2026-01-06 00:30") + pd.to_timedelta(np.arange(24), unit="h"))
+    assert coverage({"2026-01-06": hourly}).set_index("airport").hours_without_data[["Delhi", "all", "Mumbai"]].tolist() == [0, 0, 24]
     # 10, 12 and 15 o'clock have reports, so 21 hours are empty everywhere
     assert table.loc[("2026-01-05", "all")].tolist() == [2, 125, 3, 21]
 
