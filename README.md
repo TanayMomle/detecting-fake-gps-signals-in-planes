@@ -186,6 +186,45 @@ So the decision hangs on very little. The two answers near Mumbai are 0.935 and 
 - The miss is by far the most useful of the 11 numbers. When I mix it up between the reports, 838 of 882 caught jumps of 1 km are lost. Miss per second costs 630 and the sum of the misses 249. Each of the other eight costs at most 75.
 - The model only learned from fakes that move the position. Near Delhi the fake signals changed the claimed speed too, and there it is less sure. One plane had a miss of 4.08 km after 6 seconds while its speed fell from 1,139 to 97 knots. The miss check gives an alarm for that. The model says 0.88, which is under its limit.
 
+### A judge for the closed days
+
+For the 10 closed days nobody knows which airports had fake signals. So the fair test needs a judge, and the judge is the GPS height. A plane went wrong when its GPS height was normal and then, at most 15 minutes later, 3,000 ft or more below the pressure height. Three such planes near one airport make a real event for that day. A plane that arrives with a wrong height doesn't count, because the fake signal reached it somewhere else.
+
+I tried the judge on the 18 days I know, which are 108 airport days. It names the seven Delhi days and nothing else:
+
+| Airport day | Planes that went wrong |
+|---|---|
+| Delhi, 30 October | 7 |
+| Delhi, 31 October | 13 |
+| Delhi, 1 November | 20 |
+| Delhi, 2 November | 62 |
+| Delhi, 3 November | 37 |
+| Delhi, 4 November | 38 |
+| Delhi, 5 November | 22 |
+| Mumbai, 23 October | 2 |
+| Mumbai, 27 October | 1 |
+
+The judge has a weak spot. Each of the three planes at Mumbai sent one single broken GPS height between normal ones. A third broken report on 23 October would have made a real event out of nothing. I wrote the rule before I saw this, so it stays as it is.
+
+### The rehearsal of the fair test
+
+`fair_test.py` does the whole fair test in one go. I first ran it on 22 to 26 October 2025, as if these five days were closed. The old way is the official method.
+
+| Pass mark | Old way, practice days | Old way, rehearsal | New way, rehearsal |
+|---|---|---|---|
+| jumps from 5 km: at least 90 of 100 caught | 93.9 | 94.3 | 95.0 |
+| drifts from 20 km: at least 90 of 100 caught | 97.9 | 97.9 | 99.3 |
+| at most 2 wrong alarms in 1,000 normal flights | 0.86 | 1.26 | 1.32 |
+| airport days marked as the judge says | 78 of 78 | 29 of 30 | 29 of 30 |
+
+The old way misses the last mark. It marks Mumbai on 24 October, and the judge sees no plane going wrong there. Three planes got an alarm within one hour. Two of them flew waiting circles and sent nothing for 4 and 7 minutes. The third one turned between two reports that were 50 seconds apart.
+
+The 1.26 leaves out Mumbai on 24 October, because the rule leaves out every marked airport day. With all airport days 32 of 21,113 flights get a wrong alarm, which is 1.52 in 1,000. On the four quiet days it was 0.86. So the method does worse on these normal days.
+
+A wrongly marked Mumbai is the same kind of mistake that kept the model out. The decision about the model stays, because its rule was about the 13 practice days. In the rehearsal the new way makes this mistake too, on 25 October.
+
+The numbers of the new way are too good here. The model was trained on 22, 23 and 24 October, and its limit comes from 25, 26 and 28 October.
+
 ## How to run it
 
 You need Python 3.14. The commands are for PowerShell on Windows.
@@ -213,13 +252,20 @@ With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October i
 .venv\Scripts\python more_days.py
 .venv\Scripts\python model.py
 .venv\Scripts\python model_results.py
+.venv\Scripts\python judge.py
 ```
 
 `model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command always gives the same models.
 
+The fair test takes a folder with day files and a folder for its tables. It stops when the second folder already has tables in it. This runs the rehearsal again in about 20 seconds:
+
+```
+.venv\Scripts\python fair_test.py data/more results/rehearsal_again
+```
+
 ## What comes next
 
-1. One final test on 10 days from 2026 that stay closed until then. The three checks give the result there, and the model runs next to them as a comparison.
+1. The fair test on 10 days from 2026, which are still closed. It runs one time. The three checks give the result there, and the model runs next to them as a comparison. The rules are in [pass_marks.md](pass_marks.md).
 2. A web page that replays the hour with the most planes caught near Delhi: 2 November from 16:59:38 to 17:59:38 in India, with 33 planes (`results/busiest_hour.csv`).
 
 [pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result. No mark is proved yet.

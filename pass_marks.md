@@ -111,6 +111,8 @@ They come from a first trial on the practice days, done before this project. The
 
 The 10 fresh days were drawn at random from all 2026 days up to 30 November. Nobody has searched them for fake signals.
 
+On 28 December 2026 I also ran the rehearsal of the fair test on 22 to 26 October 2025. The old way missed mark 4 there (29 of 30 airport days, `results/rehearsal/marks.csv`). No limit, no rule and no mark was changed after it.
+
 The practice days were seen before the marks were set, so passing on them proves less than passing on the fresh days.
 
 ## Data

@@ -13,7 +13,7 @@ The files in `data/`, `data/more/` and `fresh-days.zip` were cut from the open d
 ## Which days
 
 - `data/`: 27 October to 8 November 2025, 13 days in a row. These are the practice days. They were looked at before the pass marks were written, and all settings are chosen on them.
-- `data/more/`: 22 to 26 October 2025, five days added on 28 December 2026. They come from the same archive and were made with the same rules. The jump rule catches nobody on them (`results/more_days.csv`).
+- `data/more/`: 22 to 26 October 2025, five days added on 28 December 2026. They come from the same archive and were made with the same rules. The jump rule catches nobody on them (`results/more_days.csv`). The rehearsal of the fair test ran on them too (`results/rehearsal/`).
 - `fresh-days.zip`: 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026. They were drawn at random from all 2026 days up to 30 November, leaving out 10 March, 15 July and 20 October, which had already been looked at. Only rows and planes were counted in them. Nobody has searched them for fake signals, so they are the fair test at the end.
 
 What the normal days before the event are used for:
