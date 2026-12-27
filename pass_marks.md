@@ -1,6 +1,6 @@
 # Pass marks
 
-Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. The numbers in the marks did not change.
+Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. The numbers in the marks did not change.
 
 ## The marks
 
@@ -33,6 +33,9 @@ In the fair test I give the wrong alarm rate two times: once without the marked 
 Nobody has written down which real flights got a fake signal. So I put fakes into normal flights, where the right answer is known.
 
 - A made fake moves only the position. Speed, direction and height stay as they were.
+- It starts at a random time, at least 30 seconds after the first report, takes 1 to 7 minutes and ends before the last report. At least 4 reports lie inside.
+- It moves the plane in one random direction. In a jump every report inside is moved by the full size. In a drift the shift grows evenly from zero at the start to the full size at the end.
+- After the end the position is true again at once, for a jump and for a drift. So a drift also ends with a jump back, and a check can see that.
 - For training, half of the flights of 27 October get one fake each.
 - For testing there are 1,500 fakes for each kind (jump and drift) and each size (0.5, 1, 2, 3, 5, 8, 12, 20, 40 and 80 km). They go into normal flights.
 - Each size counts alone. Every jump size from 5 km up and every drift size from 20 km up has to reach 90 of 100.
