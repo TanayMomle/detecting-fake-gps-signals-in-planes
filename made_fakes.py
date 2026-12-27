@@ -34,16 +34,27 @@ def move(lat, lon, km, direction):
             lon + km * np.sin(angle) / (KM_PER_DEGREE * np.cos(np.radians(lat))))
 
 
-def make_fakes(flights, kind, size, count, rng):
-    """copies of so many different flights, each with one fake. The new column fake is True for the moved reports"""
-    chosen = rng.choice(flights.flight.unique(), count, replace=False)
-    copies = flights[flights.flight.isin(chosen)].reset_index(drop=True)
+def add_fakes(flights, fakes, rng):
+    """a copy of the flights with the fakes in it. fakes holds the kind and the size in km for each flight that gets one
+
+    The new column fake is True for the moved reports.
+    """
+    copies = flights.reset_index(drop=True)
     seconds = (copies.time - copies.groupby("flight").time.transform("min")).dt.total_seconds().to_numpy()
     km, direction, fake = np.zeros(len(copies)), np.zeros(len(copies)), np.zeros(len(copies), dtype=bool)
-    for rows in copies.groupby("flight").indices.values():
+    for flight, rows in copies.groupby("flight").indices.items():
+        if flight not in fakes:
+            continue
+        kind, size = fakes[flight]
         start, end = pick_part(seconds[rows], rng)
         km[rows] = shift_km(kind, size, seconds[rows], start, end)
         fake[rows] = (seconds[rows] >= start) & (seconds[rows] <= end)
         direction[rows] = rng.uniform(0, 360)
     lat, lon = move(copies.lat, copies.lon, km, direction)
     return copies.assign(lat=lat, lon=lon, fake=fake)
+
+
+def make_fakes(flights, kind, size, count, rng):
+    """copies of so many different flights, each with one fake of the same kind and size"""
+    chosen = rng.choice(flights.flight.unique(), count, replace=False)
+    return add_fakes(flights[flights.flight.isin(chosen)], dict.fromkeys(chosen, (kind, size)), rng)

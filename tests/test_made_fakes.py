@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from distance import distance_km
-from made_fakes import make_fakes, move, pick_part, shift_km
+from made_fakes import add_fakes, make_fakes, move, pick_part, shift_km
 
 
 def test_pick_part():
@@ -88,3 +88,15 @@ def test_fakes_go_in_every_direction():
     copies = pd.concat([make_fakes(three_flights(), "jump", 5, 2, np.random.default_rng(seed)) for seed in range(20)])
     assert copies.lat.min() < 27.99 and copies.lat.max() > 28.01
     assert copies.lon.min() < 76.99 and copies.lon.max() > 77.01
+
+
+def test_each_flight_gets_its_own_fake():
+    # flight 4 jumps by 5 km, flight 9 drifts up to 2 km, and flight 7 stays as it was
+    copies = add_fakes(three_flights(), {4: ("jump", 5), 9: ("drift", 2)}, np.random.default_rng(1))
+    assert len(copies) == 3 * 61
+    moved = distance_km(28.0, 77.0, copies.lat, copies.lon)
+    furthest = moved.groupby(copies.flight).max()
+    assert furthest[4] == pytest.approx(5, abs=0.01) and furthest[7] == 0 and 1 < furthest[9] < 2.01
+    # a jump has one place, a drift has a new one for each report
+    places = copies[copies.fake].groupby("flight").lat.nunique()
+    assert places[4] == 1 and places[9] >= 4 and 7 not in places
