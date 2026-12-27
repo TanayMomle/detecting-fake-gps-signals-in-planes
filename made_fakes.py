@@ -7,15 +7,18 @@ from miss_check import KM_PER_DEGREE
 FIRST_SECONDS = 30
 SHORTEST_SECONDS, LONGEST_SECONDS = 60, 420
 FEWEST_REPORTS = 4
+# even a flight with little room finds a part long before this
+MOST_TRIES = 10_000
 
 
 def pick_part(seconds, rng):
     """random start and end of a fake. seconds holds the time of each report after the first one"""
-    while True:
+    for _ in range(MOST_TRIES):
         start = rng.uniform(FIRST_SECONDS, seconds[-1])
         end = start + rng.uniform(SHORTEST_SECONDS, LONGEST_SECONDS)
         if end < seconds[-1] and np.sum((seconds >= start) & (seconds <= end)) >= FEWEST_REPORTS:
             return start, end
+    raise ValueError("This flight has no room for a fake: no 4 reports lie within 7 minutes. Leave it out.")
 
 
 def shift_km(kind, size, seconds, start, end):

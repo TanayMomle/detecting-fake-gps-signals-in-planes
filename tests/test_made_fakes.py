@@ -31,6 +31,12 @@ def test_part_with_too_few_reports_is_picked_again():
         assert start <= 200 and end >= 203
 
 
+def test_flight_without_room():
+    # all reports but the last one come in the first 30 seconds, and there no fake can start
+    with pytest.raises(ValueError, match="no room"):
+        pick_part(np.array([0, 5, 10, 15, 20, 25, 400]), np.random.default_rng(1))
+
+
 def test_jump():
     # the fake goes from 45 to 100 seconds, so the reports at 60 and 90 move by the full 5 km
     assert shift_km("jump", 5, np.array([0, 30, 60, 90, 120]), 45, 100).tolist() == [0, 0, 5, 5, 0]
