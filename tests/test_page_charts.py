@@ -1,6 +1,6 @@
 import pandas as pd
 
-from page_charts import fake_sizes, jumps_by_day, second_opinion
+from page_charts import fake_sizes, jumps_by_day, late_batch, second_opinion
 
 
 def test_jumps_by_day_takes_the_highest_other_airport():
@@ -22,3 +22,14 @@ def test_second_opinion_shows_only_delhi():
     opinions = pd.DataFrame({"day": ["2025-11-02"] * 2, "airport": ["Delhi", "Mumbai"], "planes": [500, 400], "caught": [71, 3], "wrong_height": [80, 1]})
     caught, wrong_height = second_opinion(opinions).data
     assert (list(caught.y), list(wrong_height.y)) == ([71], [80])
+
+
+def test_late_batch_adds_up_the_other_airports():
+    seconds = pd.DataFrame({"second_india": ["2026-11-18 20:02:10", "2026-11-18 20:02:11"], "Delhi": [3, 0], "Mumbai": [1, 3], "Bengaluru": [4, 6],
+                            "Hyderabad": [5, 0], "Kolkata": [1, 1], "Chennai": [2, 1]})
+    chart = late_batch(seconds)
+    hyderabad, others = chart.data
+    assert list(hyderabad.x) == ["20:02:10", "20:02:11"]
+    # 3 + 1 + 4 + 1 + 2 = 11 and 0 + 3 + 6 + 1 + 1 = 11
+    assert (list(hyderabad.y), list(others.y)) == ([5, 0], [11, 11])
+    assert chart.layout.xaxis.tickvals == ("20:02:10",)

@@ -43,3 +43,16 @@ def second_opinion(opinions):
     """near Delhi, the planes caught by the checks next to the planes with a wrong GPS height"""
     delhi = opinions[opinions.airport == "Delhi"]
     return bars_by_day(delhi.day, ("caught by the three checks", delhi.caught), ("wrong GPS height", delhi.wrong_height))
+
+
+def late_batch(seconds):
+    """the reports in each second near Hyderabad, and near the other five airports together"""
+    chart = plain_chart()
+    clock = seconds.second_india.str[-8:]
+    others = seconds[["Delhi", "Mumbai", "Bengaluru", "Kolkata", "Chennai"]].sum(axis=1)
+    chart.add_bar(x=clock.tolist(), y=seconds.Hyderabad.tolist(), name="near Hyderabad", marker_color=FIRST, hovertemplate="%{x}: %{y} reports<extra></extra>")
+    chart.add_scatter(x=clock.tolist(), y=others.tolist(), name="near the other five airports together", mode="lines", line=dict(color=SECOND, width=2),
+                      hovertemplate="%{x}: %{y} reports<extra></extra>")
+    chart.update_xaxes(tickvals=[time for time in clock if time.endswith("0")], title_text="Indian time")
+    chart.update_yaxes(title_text="reports in a second", rangemode="tozero")
+    return chart.update_layout(margin=MARGIN, bargap=0.2)
