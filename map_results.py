@@ -42,7 +42,6 @@ def picture_table(drawn):
 
 def map_facts(drawn, wrong_reports, caught, places):
     wrong = set(drawn.icao[drawn.wrong])
-    biggest = places.iloc[0]
     return {
         "planes on the map": drawn.icao.nunique(),
         "planes caught by the three checks": len(caught),
@@ -50,7 +49,8 @@ def map_facts(drawn, wrong_reports, caught, places):
         "caught planes without a wrong position on the map": len(caught - wrong),
         "other planes with a wrong position on the map": len(wrong - caught),
         "wrong positions": len(wrong_reports),
-        "planes with a wrong position at the biggest crowded place": len(planes_at(wrong_reports, biggest)),
+        "planes with a wrong position at the biggest crowded place": len(planes_at(wrong_reports, places.iloc[0])),
+        "planes with a wrong position at the second crowded place": len(planes_at(wrong_reports, places.iloc[1])),
     }
 
 
