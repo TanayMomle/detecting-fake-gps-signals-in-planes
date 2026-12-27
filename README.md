@@ -37,6 +37,45 @@ It looks for smaller fakes. From the speed and direction that a plane sends I wo
 - I chose the limit on 28 October. On four other days without big jumps (29 October, 6, 7 and 8 November) 11 of 18,542 flights got a wrong alarm. That is 0.59 in 1,000.
 - On 29 October at 08:50 Indian time 28 planes near Delhi, Mumbai and Hyderabad looked wrong together. Reports from these cities had almost stopped for 12 seconds. Then 48 came in within one second and got a time stamp that was up to 14 seconds late. The check now ignores a miss that a wrong time stamp can explain.
 
+### The drift check
+
+In a slow drift each miss is small, but all of them point the same way. A normal plane misses a little in all directions. So the drift check adds up the misses of the last 2 minutes and gives an alarm when the sum is longer than 5.63 km. I set this limit on 28 October too.
+
+### Test on made fakes
+
+I put fakes into copies of normal flights from the four quiet days, 1,500 for each kind and each size. A fake takes 1 to 7 minutes and moves only the claimed position. In a jump the position moves at once, in a drift it moves away little by little.
+
+![How many of 100 made fakes each check catches, for jumps and for drifts from 0.5 to 80 km](results/made_fakes.png)
+
+At the end of a fake the position is true again at once. This way back is a jump that the checks can see, for a drift as well. So the table has a second number for each kind, which counts only the alarms before the way back. All numbers are for the three checks together, caught of 100.
+
+| Size in km | Jumps | Jumps before the way back | Drifts | Drifts before the way back |
+|---|---|---|---|---|
+| 0.5 | 2.4 | 1.0 | 1.0 | 0.0 |
+| 1 | 32.0 | 21.1 | 15.7 | 0.1 |
+| 2 | 66.0 | 51.7 | 43.9 | 0.0 |
+| 3 | 86.5 | 73.3 | 70.0 | 0.1 |
+| 5 | 93.9 | 83.9 | 78.2 | 0.1 |
+| 8 | 97.6 | 89.6 | 86.1 | 33.2 |
+| 12 | 97.7 | 89.2 | 90.4 | 55.7 |
+| 20 | 99.3 | 92.4 | 97.9 | 94.9 |
+| 40 | 99.9 | 96.0 | 99.7 | 99.3 |
+| 80 | 99.9 | 97.2 | 99.9 | 99.9 |
+
+The three checks still miss most jumps of 1 km and less. While a drift is still going on they miss nearly all up to 5 km, two of three with 8 km and nearly half with 12 km.
+
+### Wrong alarms and pass marks
+
+On the four quiet days the jump rule gives 0 wrong alarms, the miss check 11 and the drift check 8. Together 16 of 18,542 flights get one, which is 0.86 in 1,000.
+
+| Pass mark | Result | State |
+|---|---|---|
+| jumps from 5 km: at least 90 of 100 caught | 93.9 | reached on the practice days |
+| drifts from 20 km: at least 90 of 100 caught | 97.9 | reached on the practice days |
+| at most 2 wrong alarms in 1,000 normal flights | 0.86 | reached on the practice days |
+
+Without the way back the jumps of 5 km would be at 83.9 and the drifts of 20 km at 94.9. Only the final test on the closed days can prove a mark.
+
 ### Test on real fakes
 
 On the 7 days with jumps, planes claimed 144 times to be within 5 km of the biggest wrong place (one plane on one day counts once). On the other 6 days no plane was there.
@@ -45,9 +84,12 @@ On the 7 days with jumps, planes claimed 144 times to be within 5 km of the bigg
 |---|---|
 | rule for big jumps | 90 |
 | miss check | 81 |
-| both together | 103 |
+| drift check | 29 |
+| all together | 103 |
 
-Both checks are blind when a plane is silent for more than 15 minutes before it shows up at the wrong place. They can't see a slow drift either. The miss check also ignores a fake that moves a plane forward or back on its own path by up to 30 seconds of flight. That is 6.9 km at 450 knots.
+The drift check adds nobody here. It doesn't judge a plane that was silent for more than 60 seconds, and 122 of the 144 were, right before they showed up near the wrong place. In the made fakes that happens in about 8 of 100. So real fakes are harder to catch than made ones.
+
+All checks are blind when a plane is silent for more than 15 minutes before it shows up at the wrong place. The miss check also ignores a fake that moves a plane forward or back on its own path by up to 30 seconds of flight. That is 6.9 km at 450 knots.
 
 ## How to run it
 
@@ -65,20 +107,19 @@ The flight files are too big for git. This command makes one day file from the o
 .venv\Scripts\python fetch.py 2025-11-02 data
 ```
 
-With all 13 days in `data/`, these commands make the tables in `results/` again:
+With all 13 days in `data/`, these commands make the tables and the chart in `results/` again:
 
 ```
 .venv\Scripts\python coverage.py
 .venv\Scripts\python jump_results.py
 .venv\Scripts\python miss_results.py
+.venv\Scripts\python fake_results.py
 ```
 
 ## What comes next
 
-1. Made fakes: I move the positions of normal flights by a known amount and count how many get caught.
-2. A check for slow drifts.
-3. A trained model, which stays only if it beats the simple rules.
-4. One final test on 10 days from 2026 that stay closed until then.
+1. A trained model, which stays only if it catches the fakes that the three checks miss.
+2. One final test on 10 days from 2026 that stay closed until then.
 
 [pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result. No mark is proved yet.
 
