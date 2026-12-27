@@ -18,6 +18,16 @@ def run_checks(flights):
     return found | {"together": pd.concat(found.values())}
 
 
+def both_ways(found, model):
+    """puts the alarms of the model next to the ones of run_checks
+
+    The old way is the three checks together. In the new way the model takes the place of the miss check.
+    """
+    new = pd.concat([found["jump_rule"], found["drift_check"], model])
+    checks = {check: table for check, table in found.items() if check != "together"}
+    return checks | {"model": model, "old_way": found["together"], "new_way": new}
+
+
 def before_the_end(found, copies):
     """only the alarms up to the last moved report, so without the way back to the true position"""
     end = copies[copies.fake].groupby("flight").time.max()

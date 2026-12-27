@@ -33,3 +33,11 @@ def count_checks(days):
         for day, (there, checks) in days.items()])
     table.loc[len(table)] = ["all", *table.drop(columns="day").sum()]
     return table
+
+
+def count_changes(days):
+    """planes at the place that only the old way catches, and planes that only the new way catches"""
+    return {
+        "lost": sum(len(there & checks["old_way"] - checks["new_way"]) for there, checks in days.values()),
+        "won": sum(len(there & checks["new_way"] - checks["old_way"]) for there, checks in days.values()),
+    }

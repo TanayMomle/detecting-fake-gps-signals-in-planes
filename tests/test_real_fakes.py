@@ -1,6 +1,6 @@
 import pandas as pd
 
-from real_fakes import count_catches, count_checks, planes_at
+from real_fakes import count_catches, count_changes, count_checks, planes_at
 
 
 def test_planes_at_the_place():
@@ -29,3 +29,10 @@ def test_count_checks():
         "2025-11-03": (set("ab"), {"one": set(), "two": set("a")})})
     assert table.columns.tolist() == ["day", "planes", "one", "two", "together"]
     assert table.values.tolist() == [["2025-11-02", 4, 2, 1, 2], ["2025-11-03", 2, 0, 1, 1], ["all", 6, 2, 2, 3]]
+
+
+def test_count_changes():
+    # first day: the new way loses a and b and wins c. e was never at the place. Second day: it loses a again
+    assert count_changes({
+        "2025-11-02": (set("abcd"), {"old_way": set("abde"), "new_way": set("cd")}),
+        "2025-11-03": (set("ab"), {"old_way": set("ab"), "new_way": set("b")})}) == {"lost": 3, "won": 1}

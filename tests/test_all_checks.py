@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from all_checks import before_the_end, caught_of, run_checks
+from all_checks import before_the_end, both_ways, caught_of, run_checks
 
 
 def flight(number, north_km):
@@ -50,3 +50,12 @@ def test_before_the_end():
 def test_caught_of():
     # of 4 flights the jump rule catches 1, the miss check 3, the drift check 2, and all together catch 3
     assert caught_of(run_checks(FLIGHTS), 4, 100) == {"jump_rule": 25, "miss_check": 75, "drift_check": 50, "together": 75}
+
+
+def test_both_ways():
+    # the checks catch flights 1, 2 and 4, and only the miss check sees flight 2. The model catches 3.
+    # So the old way has 1, 2 and 4, and the new way has 1, 3 and 4
+    found = both_ways(run_checks(FLIGHTS), pd.DataFrame({"flight": [3, 3], "time": pd.Timestamp("2025-10-29 00:00:10")}))
+    assert list(found) == ["jump_rule", "miss_check", "drift_check", "model", "old_way", "new_way"]
+    assert set(found["old_way"].flight) == {1, 2, 4}
+    assert set(found["new_way"].flight) == {1, 3, 4}

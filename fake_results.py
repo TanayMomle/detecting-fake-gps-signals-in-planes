@@ -33,16 +33,20 @@ def join_days(days):
     return flights.assign(flight=flights.groupby(["day", "flight"]).ngroup())
 
 
-def made_fakes(flights):
+def fake_groups(flights):
+    """the 20 groups of made fakes, always the same ones in the same order"""
     rng = np.random.default_rng(SEED)
-    whole, before = [], []
     for kind in KINDS:
         for size in SIZES_KM:
-            copies = make_fakes(flights, kind, size, FAKES, rng)
-            found = run_checks(copies)
-            group = {"kind": kind, "size_km": size, "fakes": FAKES}
-            whole.append(group | caught_of(found, FAKES, 100))
-            before.append(group | caught_of(before_the_end(found, copies), FAKES, 100))
+            yield {"kind": kind, "size_km": size, "fakes": FAKES}, make_fakes(flights, kind, size, FAKES, rng)
+
+
+def made_fakes(flights):
+    whole, before = [], []
+    for group, copies in fake_groups(flights):
+        found = run_checks(copies)
+        whole.append(group | caught_of(found, FAKES, 100))
+        before.append(group | caught_of(before_the_end(found, copies), FAKES, 100))
     whole, before = pd.DataFrame(whole).round(1), pd.DataFrame(before).round(1)
     save("made_fakes", whole)
     save("made_fakes_before_the_end", before)
