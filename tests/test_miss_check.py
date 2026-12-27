@@ -76,3 +76,15 @@ def test_final_limit():
     # after 10 s the final limit is 1.14 x 1.2 = 1.368 km
     misses = pd.DataFrame({"seconds": 10, "km": [1.36, 1.37], "along_seconds": 0.0, "across_km": [1.36, 1.37]})
     assert alarms(misses).km.tolist() == [1.37]
+
+
+def test_a_real_pair():
+    # plane 801594 on 5 November, 10:07:10.58 and 10:07:16.57 Indian time, worked out by hand.
+    # It should have moved 1.384 km west and 1.248 km south, but it moved 1.293 km east and 1.833 km north.
+    # So it is 2.677 km too far east and 3.080 km too far north: 4.081 km. It claims to fly west at 97 knots
+    # (0.0499 km/s), so 2.677 km are 53.65 seconds behind. The final limit after 5.99 s is 0.957 km
+    misses = find_misses(pair(5.99, (29.10773, 77.58344), start=(29.09125, 77.57013), speeds=(1139.2, 97.0), directions=(224.7, 270.0)))
+    assert misses.km[0] == pytest.approx(4.081, abs=0.001)
+    assert misses.along_seconds[0] == pytest.approx(-53.65, abs=0.02)
+    assert misses.across_km[0] == pytest.approx(3.080, abs=0.001)
+    assert len(alarms(misses)) == 1
