@@ -101,7 +101,7 @@ def main():
     marks = {way: add_mark_4(
         compare_with_marks(whole.assign(together=whole[way]), before.assign(together=before[way]), wrong_in_1000[way]),
         airports[way].size, len(wrong_days(airports[way]))) for way in WAYS}
-    save("model_marks", pd.concat(marks, names=["way"]).round(1).reset_index("way"))
+    save("model_marks", pd.concat(marks, names=["way"]).round(2).reset_index("way"))
     save("model_decision", decide(marks["new_way"], whole, lost))
     which_numbers(quiet, trained)
 
