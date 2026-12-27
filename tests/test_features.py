@@ -38,6 +38,12 @@ def test_empty_numbers():
     assert pairs.sum_of_misses_km.isna().tolist() == [False, False, True]
 
 
+def test_sum_after_a_gap():
+    # 1 km after 120 seconds: the gap lies inside the 2 minutes, so the sum is empty. After 121 seconds it lies outside, and the sum is 0
+    assert pair_numbers(reports([0, 120], [0, 1], 0.0)).sum_of_misses_km.isna().tolist() == [True]
+    assert pair_numbers(reports([0, 121], [0, 1], 0.0)).sum_of_misses_km.tolist() == [0]
+
+
 def test_no_pair_between_two_flights():
     both = pd.concat([reports([0, 10], [0, 0], 0.0), reports([20, 30], [5, 5], 0.0, flight=2)], ignore_index=True)
     pairs = pair_numbers(both)
