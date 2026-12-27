@@ -15,6 +15,7 @@ from load import cut_into_flights
 from made_fakes import make_fakes
 from miss_check import alarms, find_misses, over_limit
 from miss_results import CLOCK_DAY, CLOCK_ERROR, DELHI_DAYS, LIMIT_DAY, QUIET_DAYS, RESULTS, between, reports_of, save
+from practice_marks import compare_with_marks
 from real_fakes import count_checks, planes_at
 from wrong_alarms import count_each_check
 
@@ -41,8 +42,10 @@ def made_fakes(flights):
             group = {"kind": kind, "size_km": size, "fakes": FAKES}
             whole.append(group | caught_of(found, FAKES, 100))
             before.append(group | caught_of(before_the_end(found, copies), FAKES, 100))
-    save("made_fakes", pd.DataFrame(whole).round(1))
-    save("made_fakes_before_the_end", pd.DataFrame(before).round(1))
+    whole, before = pd.DataFrame(whole).round(1), pd.DataFrame(before).round(1)
+    save("made_fakes", whole)
+    save("made_fakes_before_the_end", before)
+    return whole, before
 
 
 def highest_sums(flights):
@@ -88,8 +91,9 @@ def real_planes():
 def main():
     drift_limit()
     quiet = join_days({day: cut_into_flights(reports_of(day)) for day in QUIET_DAYS})
-    made_fakes(quiet)
-    save("wrong_alarms_each_check", count_each_check(quiet, run_checks(quiet)))
+    wrong = count_each_check(quiet, run_checks(quiet))
+    save("wrong_alarms_each_check", wrong)
+    save("practice_marks", compare_with_marks(*made_fakes(quiet), wrong.set_index("check").per_1000["together"]))
     real_planes()
 
 
