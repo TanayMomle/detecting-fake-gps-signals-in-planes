@@ -3,6 +3,7 @@
 Normal planes use the same routes every day. So the place where fewer planes flew on normal days is the wrong one.
 """
 import numpy as np
+import pandas as pd
 from sklearn.neighbors import BallTree
 
 from distance import EARTH_RADIUS_KM
@@ -38,5 +39,4 @@ def wrong_reports(jumps):
     for side in ("1", "2"):
         columns = {f"{name}_{side}": name for name in ("time", "lat", "lon", "height_ft", "speed_kt", "direction_deg")}
         sides.append(jumps[jumps.wrong_side == side][["icao", "type", *columns]].rename(columns=columns))
-    both = sides[0].merge(sides[1], how="outer")
-    return both.drop_duplicates(["icao", "time", "lat", "lon"]).sort_values(["time", "icao"]).reset_index(drop=True)
+    return pd.concat(sides).drop_duplicates(["icao", "time", "lat", "lon"]).sort_values(["time", "icao"]).reset_index(drop=True)
