@@ -14,3 +14,9 @@ def test_catches():
     table = count_catches({"2025-11-02": (set("abcd"), set("ab"), set("bce")), "2025-11-03": (set("a"), set(), set())})
     assert table.to_numpy().tolist() == [
         ["2025-11-02", 4, 2, 2, 3, 2, 1], ["2025-11-03", 1, 0, 0, 0, 1, 0], ["all", 5, 2, 2, 3, 3, 1]]
+
+
+def test_only_the_miss_check():
+    # the jump rule misses c and d, and the miss check catches both. b is caught by both checks
+    row = count_catches({"2025-11-02": (set("abcd"), set("ab"), set("bcd"))}).iloc[0]
+    assert (row.missed_by_jump_rule, row.of_these_miss_check) == (2, 2)

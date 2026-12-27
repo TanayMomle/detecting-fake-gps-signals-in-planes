@@ -88,3 +88,10 @@ def test_a_real_pair():
     assert misses.along_seconds[0] == pytest.approx(-53.65, abs=0.02)
     assert misses.across_km[0] == pytest.approx(3.080, abs=0.001)
     assert len(alarms(misses)) == 1
+
+
+def test_across_for_a_slanted_path():
+    # the plane claims to fly north-east but didn't move. It is 10 seconds behind and not at all to the side
+    misses = find_misses(pair(10, (28.5665, 77.1031), directions=(45.0, 45.0)))
+    assert misses.along_seconds[0] == pytest.approx(-10, abs=0.001)
+    assert misses.across_km[0] == pytest.approx(0, abs=0.001)

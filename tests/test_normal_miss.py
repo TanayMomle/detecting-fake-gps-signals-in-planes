@@ -17,3 +17,8 @@ def test_999_of_1000():
     # the misses are 0, 1, 2 up to 1000 km. 999 of 1,000 is place 999 on the way from 0 to 1000
     table = by_gap(pd.DataFrame({"seconds": 1, "km": range(1001)}))
     assert table.km_999_of_1000[0] == pytest.approx(999)
+
+
+def test_middle_value_is_not_the_mean():
+    # one big miss doesn't move the middle value. The mean would be 0.4
+    assert by_gap(pd.DataFrame({"seconds": 1, "km": [0.1, 0.2, 0.9]})).middle_km[0] == 0.2

@@ -13,3 +13,9 @@ def test_factor():
     assert factor_for(misses, 4915) == 1.26
     # in 1,999 flights none may get an alarm, so the first flight decides
     assert factor_for(misses, 1999) == 3
+
+
+def test_only_the_highest_miss_of_a_flight_counts():
+    # flight 1 has three misses of 0.9, 1.0 and 1.1 times the limit of 1.2 km, so it counts with 1.1
+    misses = pd.DataFrame({"flight": 1, "seconds": 10, "km": [1.08, 1.2, 1.319], "along_seconds": 0.0, "across_km": [1.08, 1.2, 1.319]})
+    assert factor_for(misses, 1000) == 1.1
