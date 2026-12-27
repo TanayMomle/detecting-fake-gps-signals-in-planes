@@ -1,7 +1,9 @@
 import numpy as np
+import pandas as pd
 import pytest
 
-from made_fakes import move, pick_part, shift_km
+from distance import distance_km
+from made_fakes import make_fakes, move, pick_part, shift_km
 
 
 def test_pick_part():
@@ -45,3 +47,31 @@ def test_move():
     assert move(60.0, 77.0, 111.195, 90) == pytest.approx((60.0, 79.0), abs=1e-5)
     # 5 km to the south-west: 5 x 0.70711 = 3.5355 km south and west, 0.031796 degrees, and twice that for the longitude
     assert move(60.0, 77.0, 5, 225) == pytest.approx((59.968204, 76.936409), abs=1e-6)
+
+
+def three_flights():
+    # each flight stands still for 10 minutes and sends a report every 10 seconds
+    return pd.concat([pd.DataFrame({
+        "flight": number, "time": pd.Timestamp("2025-10-29") + pd.to_timedelta(np.arange(0, 601, 10), unit="s"),
+        "lat": 28.0, "lon": 77.0, "speed_kt": 0.0}) for number in (4, 7, 9)], ignore_index=True)
+
+
+def test_make_fakes():
+    flights = three_flights()
+    copies = make_fakes(flights, "jump", 5, 2, np.random.default_rng(1))
+    # two different flights with all their 61 reports
+    assert copies.flight.value_counts().tolist() == [61, 61]
+    assert copies.groupby("flight").fake.sum().min() >= 4
+    # the reports of a fake are 5 km away in one direction, all others didn't move
+    moved = distance_km(28.0, 77.0, copies.lat, copies.lon)
+    assert moved[copies.fake].to_numpy() == pytest.approx(5, abs=0.01)
+    assert (moved[~copies.fake] == 0).all()
+    assert copies[copies.fake].groupby("flight").lat.nunique().tolist() == [1, 1]
+    # the flights themselves stay as they were, and so do the other columns
+    assert flights.equals(three_flights())
+    assert (copies.speed_kt == 0).all()
+
+
+def test_same_seed_same_fakes():
+    first, again, other = (make_fakes(three_flights(), "drift", 5, 2, np.random.default_rng(seed)) for seed in (1, 1, 2))
+    assert first.equals(again) and not first.equals(other)
