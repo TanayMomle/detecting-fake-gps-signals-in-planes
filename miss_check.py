@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 
 from claimed_speed import KNOTS_TO_KMH
+from clock_error import is_clock_error
 from distance import EARTH_RADIUS_KM
 
 KM_PER_DEGREE = np.radians(EARTH_RADIUS_KM)
@@ -47,3 +48,9 @@ def limit_km(seconds):
 
 def over_limit(misses):
     return misses[misses.km > limit_km(misses.seconds)]
+
+
+def alarms(misses):
+    """misses over the limit that a clock error can't explain"""
+    over = over_limit(misses)
+    return over[~is_clock_error(over)]

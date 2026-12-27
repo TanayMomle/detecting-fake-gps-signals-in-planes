@@ -1,6 +1,6 @@
 import pandas as pd
 
-from clock_error import by_minute, reports_by_second
+from clock_error import by_minute, is_clock_error, reports_by_second
 
 
 def test_minutes_in_indian_time():
@@ -20,3 +20,10 @@ def test_reports_by_second():
     assert table.Delhi.tolist() == [1, 0, 1]
     assert table.Mumbai.tolist() == [1, 0, 0]
     assert table.Chennai.tolist() == [0, 0, 0]
+
+
+def test_clock_error():
+    # after a gap of 10 seconds 0.35 + 0.02 x 10 = 0.55 km to the side are allowed
+    misses = pd.DataFrame({
+        "seconds": 10, "along_seconds": [-30, 30.1, -30.1, 5, 5], "across_km": [0.1, 0.1, 0.1, 0.549, 0.551]})
+    assert is_clock_error(misses).tolist() == [True, False, False, True, False]

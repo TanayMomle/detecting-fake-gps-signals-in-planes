@@ -4,6 +4,16 @@ import pandas as pd
 from distance import AIRPORTS, nearest_airport
 from one_plane import INDIA
 
+# a wrong time stamp moves a plane only on its own path, so a miss to the side has to stay small
+LONGEST_SECONDS = 30
+START_ACROSS_KM, ACROSS_KM_PER_SECOND = 0.35, 0.02
+
+
+def is_clock_error(misses):
+    """True for each miss that a wrong time stamp can explain"""
+    allowed = START_ACROSS_KM + ACROSS_KM_PER_SECOND * misses.seconds
+    return (misses.along_seconds.abs() <= LONGEST_SECONDS) & (misses.across_km <= allowed)
+
 
 def by_minute(misses):
     """for each minute in Indian time: how many misses, in how many flights and at how many airports"""

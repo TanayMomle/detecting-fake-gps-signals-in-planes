@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from miss_check import find_misses, limit_km, over_limit
+from miss_check import alarms, find_misses, limit_km, over_limit
 
 DAY = pd.Timestamp("2025-11-02")
 
@@ -62,3 +62,11 @@ def test_slow_planes_count_as_60_knots():
     # at 0 knots the plane should stay. 0.01 degrees north are 1.112 km, at 60 knots (0.030867 km/s) that takes 36.02 s
     misses = find_misses(pair(10, (28.5765, 77.1031), speeds=(0.0, 0.0), directions=(0.0, 0.0)))
     assert misses.along_seconds[0] == pytest.approx(36.02, abs=0.01)
+
+
+def test_alarms():
+    # all three are over the limit of 1.2 km. The first one is only on the path, the second one 1.5 km to the side,
+    # the third one 40 seconds too far ahead
+    misses = pd.DataFrame({
+        "seconds": 10, "km": [2, 2, 9], "along_seconds": [9, 6, 40], "across_km": [0.1, 1.5, 0.1]})
+    assert alarms(misses).km.index.tolist() == [1, 2]
