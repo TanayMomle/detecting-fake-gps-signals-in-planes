@@ -2,6 +2,7 @@
 import pandas as pd
 
 from coverage import count_day, count_hours
+from gps_height import wrong_heights
 from mark_days import FEWEST_PLANES
 
 
@@ -24,3 +25,29 @@ def normal_flights(flights, counts):
     facts = flights.drop_duplicates("flight")
     in_marked = pd.MultiIndex.from_frame(facts[["day", "airport"]]).isin(marked.index[marked])
     return flights[flights.flight.isin(facts.flight[~in_marked])]
+
+
+def planes_too_low(days):
+    """the day and the id of each plane that sent a wrong GPS height, also in pieces that are too short to be a flight"""
+    planes = [pd.DataFrame({"day": day, "icao": wrong_heights(reports).icao.unique()}) for day, reports in days.items()]
+    return pd.MultiIndex.from_frame(pd.concat(planes))
+
+
+def caught_planes(flights, alarms):
+    """the day and the id of each plane with an alarm in one of these flights. A plane counts once a day"""
+    facts = flights.drop_duplicates("flight")
+    return pd.MultiIndex.from_frame(facts.loc[facts.flight.isin(alarms.flight), ["day", "icao"]].drop_duplicates())
+
+
+def count_wrong_alarms(groups, found, too_low):
+    """for each group of flights and each check the flights with an alarm, and how many of their planes had a wrong GPS height"""
+    rows = []
+    for group, flights in groups.items():
+        numbers = flights.flight.unique()
+        for check, alarms in found.items():
+            caught = alarms.flight[alarms.flight.isin(numbers)].nunique()
+            planes = caught_planes(flights, alarms)
+            rows.append({"flights_of": group, "check": check, "flights": len(numbers), "flights_with_alarm": caught,
+                         "per_1000": caught / len(numbers) * 1000, "planes_with_alarm": len(planes),
+                         "with_a_wrong_gps_height": planes.isin(too_low).sum()})
+    return pd.DataFrame(rows)

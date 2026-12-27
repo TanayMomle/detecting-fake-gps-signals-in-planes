@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from fair_tables import coverage, normal_flights
+from fair_tables import count_wrong_alarms, coverage, normal_flights, planes_too_low
 
 DELHI, MUMBAI = (28.6, 77.1), (19.1, 72.9)
 
@@ -32,3 +32,23 @@ def test_normal_flights():
     counts = pd.DataFrame({"Delhi": [3, 0], "Mumbai": [2, 0]}, index=["d1", "d2"])
     assert normal_flights(flights, counts).flight.tolist() == [2, 3, 4]
     assert len(normal_flights(flights, counts * 0)) == 5
+
+
+def test_planes_too_low():
+    # plane a is 3,000 ft too low in two reports and b only 2,975 ft. On the next day only b is too low
+    first = pd.DataFrame({"icao": ["a", "a", "b"], "height_ft": 5000, "gps_height_ft": [2000, 2000, 2025]})
+    second = pd.DataFrame({"icao": ["a", "b"], "height_ft": 5000, "gps_height_ft": [5000, 1850]})
+    assert planes_too_low({"d1": first, "d2": second}).tolist() == [("d1", "a"), ("d2", "b")]
+
+
+def test_count_wrong_alarms():
+    # flights 1 and 2 are plane a on the first day, flight 3 is plane a on the second day, flight 4 is plane b
+    flights = pd.DataFrame({"flight": [1, 1, 2, 3, 4], "day": ["d1", "d1", "d1", "d2", "d2"], "icao": ["a", "a", "a", "a", "b"]})
+    found = {"old_way": pd.DataFrame({"flight": [1, 1, 2, 3]}), "new_way": pd.DataFrame({"flight": [4]})}
+    too_low = pd.MultiIndex.from_tuples([("d1", "a"), ("d1", "b")], names=["day", "icao"])
+    table = count_wrong_alarms({"some": flights[flights.day == "d2"], "all": flights}, found, too_low).set_index(["flights_of", "check"])
+    # on the second day 1 of 2 flights has an alarm for each way, so 500 in 1,000. No plane had a wrong height on that day
+    assert table.loc[("some", "old_way")].tolist() == [2, 1, 500, 1, 0]
+    assert table.loc[("some", "new_way")].tolist() == [2, 1, 500, 1, 0]
+    # on both days 3 of 4 flights. They belong to plane a on two days, and its height was wrong on the first one
+    assert table.loc[("all", "old_way")].tolist() == [4, 3, 750, 2, 1]
