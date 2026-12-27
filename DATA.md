@@ -1,6 +1,6 @@
 # About the flight files
 
-The files in `data/` and `fresh-days.zip` were cut from the open daily archives of adsb.lol, a group of volunteers who receive plane signals. The full archives are 3 to 4 GB a day, so they were made smaller first.
+The files in `data/`, `data/more/` and `fresh-days.zip` were cut from the open daily archives of adsb.lol, a group of volunteers who receive plane signals. The full archives are 3 to 4 GB a day, so they were made smaller first.
 
 ## Where they come from
 
@@ -13,11 +13,19 @@ The files in `data/` and `fresh-days.zip` were cut from the open daily archives 
 ## Which days
 
 - `data/`: 27 October to 8 November 2025, 13 days in a row. These are the practice days. They were looked at before the pass marks were written, and all settings are chosen on them.
+- `data/more/`: 22 to 26 October 2025, five days added on 28 December 2026. They come from the same archive and were made with the same rules. The jump rule catches nobody on them (`results/more_days.csv`).
 - `fresh-days.zip`: 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026. They were drawn at random from all 2026 days up to 30 November, leaving out 10 March, 15 July and 20 October, which had already been looked at. Only rows and planes were counted in them. Nobody has searched them for fake signals, so they are the fair test at the end.
+
+What the normal days before the event are used for:
+
+| Days | Use |
+|---|---|
+| 22, 23, 24 and 27 October 2025 | training the model |
+| 25, 26 and 28 October 2025 | the limit of the model. The limits of the miss check and the drift check come from 28 October alone |
 
 One file is one UTC day (Universal Time, 5 hours 30 minutes behind India). It covers 05:30 in the morning to 05:30 the next morning in India.
 
-The archive also puts a few older reports into each file. In the 13 practice files these are 54 to 261 reports per file, from 1 to 4 planes. `load.py` leaves them out, because they belong to a day before.
+The archive also puts a few older reports into each file. In the 13 practice files these are 54 to 261 reports per file, from 1 to 4 planes. In the five files in `data/more/` they are 12 to 146 reports. `load.py` leaves them out, because they belong to a day before.
 
 ## What was kept
 

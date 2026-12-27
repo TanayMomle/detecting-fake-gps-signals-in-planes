@@ -1,6 +1,6 @@
 # Pass marks
 
-Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. The numbers in the marks did not change.
+Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. On 28 December 2026 I added five more days, the rule for a trained model and the exact meaning of mark 4, before any training in this project and before any count for mark 4. The numbers in the marks did not change.
 
 ## The marks
 
@@ -24,6 +24,8 @@ A sudden jump is a fake that moves the position to a wrong place at once. A slow
 
 A fake is caught when its flight gets an alarm.
 
+For mark 4 a plane is caught when one of its flights gets an alarm, and it counts for the airport of that flight. Within one hour means that the first and the last of these alarms are at most 60 minutes apart. A plane counts once in an hour.
+
 A normal flight, for mark 3, is every untouched flight at all 6 airports on the quiet days 29 October, 6 November, 7 November and 8 November 2025. In the fair test it is every untouched flight of an airport day that isn't marked.
 
 In the fair test I give the wrong alarm rate two times: once without the marked airport days (this one decides the mark) and once with all airport days, so that a wrongly marked day can't hide wrong alarms.
@@ -36,11 +38,25 @@ Nobody has written down which real flights got a fake signal. So I put fakes int
 - It starts at a random time, at least 30 seconds after the first report, takes 1 to 7 minutes and ends before the last report. At least 4 reports lie inside.
 - It moves the plane in one random direction. In a jump every report inside is moved by the full size. In a drift the shift grows evenly from zero at the start to the full size at the end.
 - After the end the position is true again at once, for a jump and for a drift. So a drift also ends with a jump back, and a check can see that.
-- For training, half of the flights of 27 October get one fake each.
+- For training, half of the flights of the four training days (22, 23, 24 and 27 October 2025) get one fake each. Half of these fakes are jumps and half are drifts. The size is random between 0.3 and 80 km on a log scale (so 1 to 2 km comes as often as 10 to 20 km).
 - For testing there are 1,500 fakes for each kind (jump and drift) and each size (0.5, 1, 2, 3, 5, 8, 12, 20, 40 and 80 km). They go into normal flights.
 - Each size counts alone. Every jump size from 5 km up and every drift size from 20 km up has to reach 90 of 100.
 
 This has a limit. A real fake can also change the speed and direction so that everything fits. Then the method can only see the jump into the fake and the jump out of it.
+
+## When the trained model may stay
+
+A trained model is a program that learns its own rule from examples. The old way is the jump rule, the miss check and the drift check together. The new way is the jump rule, the drift check and the model together. The new way replaces the old one only if all of this is true on the practice days:
+
+- The new way reaches marks 1 to 4.
+- It catches at least 10 more of 100 made jumps of 1 km than the old way, and also at least 10 more of 100 made jumps of 2 km. This counts whole fakes, with the way back.
+- It loses at most 5 of the 144 real planes at the biggest wrong place. A plane is lost when the old way catches it and the new way doesn't. A plane that only the new way catches doesn't make up for a lost one.
+
+If one of them is missed, the old way stays and I report the model as tried and not used.
+
+I set the 10 and the 5 after a first trial of a model, so they prove less than numbers set without one. That trial isn't in this repo.
+
+The model gets one limit. On 25, 26 and 28 October together 1 in 2,000 flights may get an alarm from it. I use three days because with one day the limit hangs on 2 flights, and in the first trial the number of wrong alarms then changed a lot with the random start. The three simple checks keep the limits they have.
 
 ## Why these numbers
 
@@ -55,6 +71,8 @@ They come from a first trial on the practice days, done before this project. The
 
 | Days | Looked at before? | Used for |
 |---|---|---|
+| 22, 23 and 24 October 2025 | only with the jump rule, on 28 December 2026 | training only |
+| 25 and 26 October 2025 | only with the jump rule, on 28 December 2026 | the limit of the model only |
 | 27 October 2025 | yes | training only |
 | 28 October 2025 | yes | setting limits only |
 | 29 October, 6, 7 and 8 November 2025 | yes | normal flights and made fakes for testing |
