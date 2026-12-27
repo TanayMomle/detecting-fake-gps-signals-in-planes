@@ -24,3 +24,16 @@ def bars_by_day(days, first, second):
 def jumps_by_day(days):
     others = days[["Mumbai", "Bengaluru", "Hyderabad", "Kolkata", "Chennai"]].max(axis=1)
     return bars_by_day(days.day, ("Delhi", days.Delhi), ("highest of the other five airports", others))
+
+
+def fake_sizes(fakes):
+    """how many of 100 made fakes the three checks catch, for each size"""
+    chart = plain_chart()
+    for kind, name, colour, dash in (("jump", "sudden jumps", FIRST, "solid"), ("drift", "slow drifts", SECOND, "dash")):
+        rows = fakes[fakes.kind == kind]
+        chart.add_scatter(x=rows.size_km.tolist(), y=rows.together.tolist(), name=name, mode="lines+markers", line=dict(color=colour, width=2, dash=dash),
+                          marker_size=8, hovertemplate="%{x} km: %{y} of 100<extra></extra>")
+    # the sizes double about every step, so equal steps on the axis are equal factors. Not every size gets a number, a phone has no room
+    chart.update_xaxes(type="log", tickvals=[0.5, 1, 2, 5, 12, 20, 40, 80], title_text="size of the fake in km")
+    chart.update_yaxes(range=[0, 104], title_text="caught of 100")
+    return chart.update_layout(margin=MARGIN)
