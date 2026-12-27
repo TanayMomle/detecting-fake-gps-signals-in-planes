@@ -1,5 +1,6 @@
 """Puts made fakes into copies of normal flights. Only the claimed position changes."""
 import numpy as np
+import pandas as pd
 
 from miss_check import KM_PER_DEGREE
 
@@ -12,13 +13,13 @@ MOST_TRIES = 10_000
 
 
 def pick_part(seconds, rng):
-    """random start and end of a fake. seconds holds the time of each report after the first one"""
+    """random start and end of a fake, or nothing when the flight has no room. seconds holds the time of each report after the first one"""
     for _ in range(MOST_TRIES):
         start = rng.uniform(FIRST_SECONDS, seconds[-1])
         end = start + rng.uniform(SHORTEST_SECONDS, LONGEST_SECONDS)
         if end < seconds[-1] and np.sum((seconds >= start) & (seconds <= end)) >= FEWEST_REPORTS:
             return start, end
-    raise ValueError("This flight has no room for a fake: no 4 reports lie within 7 minutes. Leave it out.")
+    return None
 
 
 def shift_km(kind, size, seconds, start, end):
@@ -37,7 +38,7 @@ def move(lat, lon, km, direction):
 def add_fakes(flights, fakes, rng):
     """a copy of the flights with the fakes in it. fakes holds the kind and the size in km for each flight that gets one
 
-    The new column fake is True for the moved reports.
+    The new column fake is True for the moved reports. A flight without room for a fake stays as it is.
     """
     copies = flights.reset_index(drop=True)
     seconds = (copies.time - copies.groupby("flight").time.transform("min")).dt.total_seconds().to_numpy()
@@ -46,7 +47,10 @@ def add_fakes(flights, fakes, rng):
         if flight not in fakes:
             continue
         kind, size = fakes[flight]
-        start, end = pick_part(seconds[rows], rng)
+        part = pick_part(seconds[rows], rng)
+        if part is None:
+            continue
+        start, end = part
         km[rows] = shift_km(kind, size, seconds[rows], start, end)
         fake[rows] = (seconds[rows] >= start) & (seconds[rows] <= end)
         direction[rows] = rng.uniform(0, 360)
@@ -55,6 +59,15 @@ def add_fakes(flights, fakes, rng):
 
 
 def make_fakes(flights, kind, size, count, rng):
-    """copies of so many different flights, each with one fake of the same kind and size"""
+    """copies of so many different flights, each with one fake of the same kind and size
+
+    A flight without room for a fake is left out and another one takes its place.
+    """
     chosen = rng.choice(flights.flight.unique(), count, replace=False)
-    return add_fakes(flights[flights.flight.isin(chosen)], dict.fromkeys(chosen, (kind, size)), rng)
+    copies = add_fakes(flights[flights.flight.isin(chosen)], dict.fromkeys(chosen, (kind, size)), rng)
+    has_fake = copies.groupby("flight").fake.transform("any")
+    left_out = copies.flight[~has_fake].nunique()
+    if not left_out:
+        return copies
+    others = make_fakes(flights[~flights.flight.isin(chosen)], kind, size, left_out, rng)
+    return pd.concat([copies[has_fake], others], ignore_index=True)

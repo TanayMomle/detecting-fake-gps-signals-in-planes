@@ -33,8 +33,7 @@ def test_part_with_too_few_reports_is_picked_again():
 
 def test_flight_without_room():
     # all reports but the last one come in the first 30 seconds, and there no fake can start
-    with pytest.raises(ValueError, match="no room"):
-        pick_part(np.array([0, 5, 10, 15, 20, 25, 400]), np.random.default_rng(1))
+    assert pick_part(np.array([0, 5, 10, 15, 20, 25, 400]), np.random.default_rng(1)) is None
 
 
 def test_jump():
@@ -100,3 +99,24 @@ def test_each_flight_gets_its_own_fake():
     # a jump has one place, a drift has a new one for each report
     places = copies[copies.fake].groupby("flight").lat.nunique()
     assert places[4] == 1 and places[9] >= 4 and 7 not in places
+
+
+def flight_without_room(number):
+    # 5 reports, 8 minutes apart, so no 4 of them lie within 7 minutes
+    return pd.DataFrame({"flight": number, "time": pd.Timestamp("2025-10-29") + pd.to_timedelta(np.arange(5) * 480, unit="s"),
+                         "lat": 28.0, "lon": 77.0, "speed_kt": 0.0})
+
+
+def test_another_flight_takes_the_place():
+    # flights 4, 7 and 9 have room, 1 and 5 have none. So 3 fakes always end up in 4, 7 and 9, whichever flights come first
+    flights = pd.concat([flight_without_room(1), three_flights(), flight_without_room(5)], ignore_index=True)
+    for seed in range(5):
+        copies = make_fakes(flights, "jump", 5, 3, np.random.default_rng(seed))
+        assert sorted(copies.flight.unique()) == [4, 7, 9]
+        assert copies.groupby("flight").size().tolist() == [61, 61, 61]
+        assert copies.groupby("flight").fake.sum().min() >= 4
+
+
+def test_a_flight_without_room_stays_as_it_is():
+    copies = add_fakes(flight_without_room(1), {1: ("jump", 5)}, np.random.default_rng(1))
+    assert not copies.fake.any() and (copies.lat == 28.0).all()
