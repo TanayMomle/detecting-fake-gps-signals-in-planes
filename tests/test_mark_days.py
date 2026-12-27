@@ -8,10 +8,13 @@ def alarms(*rows):
 
 
 def test_most_in_one_hour():
-    # a, b and c lie within exactly 60 minutes. d comes 1 second too late for a, so b, c and d are 3 as well
-    assert most_in_one_hour(alarms(("a", "10:00:00"), ("b", "10:20:00"), ("c", "11:00:00"), ("d", "11:00:01"))) == 3
-    # the hour doesn't have to start at a full hour, and the order of the rows doesn't matter
-    assert most_in_one_hour(alarms(("c", "11:10:00"), ("a", "10:30:00"), ("b", "10:50:00"))) == 3
+    # from the first to the last alarm it is exactly 60 minutes. One second more is too long, then only two of them count
+    assert most_in_one_hour(alarms(("a", "10:00:00"), ("b", "10:20:00"), ("c", "11:00:00"))) == 3
+    assert most_in_one_hour(alarms(("a", "10:00:00"), ("b", "10:20:00"), ("c", "11:00:01"))) == 2
+    # the hour doesn't have to start at a full hour
+    assert most_in_one_hour(alarms(("a", "10:30:00"), ("b", "10:50:00"), ("c", "11:10:00"))) == 3
+    # the rows don't have to be in order. These three alarms are hours apart
+    assert most_in_one_hour(alarms(("a", "12:00:00"), ("b", "10:00:00"), ("c", "15:00:00"))) == 1
     # one plane with three alarms counts once
     assert most_in_one_hour(alarms(("a", "10:00:00"), ("a", "10:01:00"), ("a", "10:02:00"), ("b", "12:00:00"))) == 1
 
