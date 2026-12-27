@@ -8,8 +8,8 @@ def test_a_day_in_words():
 
 
 def test_late_numbers(monkeypatch):
-    # Hyderabad: 3 reports, then one report in 3 seconds, then 9 + 2 in 2 seconds, then nothing
-    seconds = pd.DataFrame({"second_india": [f"2026-11-18 20:02:{s}" for s in range(10, 17)], "Hyderabad": [3, 0, 1, 0, 9, 2, 0]})
+    # Hyderabad: 3 reports, then one report in 3 seconds, then 9 + 2 in 2 seconds, then nothing. The 4 at the end come after a pause and don't count
+    seconds = pd.DataFrame({"second_india": [f"2026-11-18 20:02:{s}" for s in range(10, 18)], "Hyderabad": [3, 0, 1, 0, 9, 2, 0, 4]})
     days = pd.DataFrame({"airport": ["Delhi", "Chennai", "Hyderabad"], "flights": [17, 3, 30], "flights_on_their_path": [1, 3, 24]})
     monkeypatch.setattr(page_numbers, "read", {"after_the_test/one_late_batch": seconds, "after_the_test/marked_airport_days": days}.get)
     assert page_numbers.late_numbers() == {
