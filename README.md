@@ -208,7 +208,7 @@ The judge has a weak spot. Each of the three planes at Mumbai sent one single br
 
 ### The rehearsal of the fair test
 
-`fair_test.py` does the whole fair test in one go. I first ran it on 22 to 26 October 2025, as if these five days were closed. The old way is the official method.
+`fair_test.py` does the whole fair test in one go. I first ran it on 22 to 26 October 2025, as if these five days were closed. A small trial outside this repo had already shown me the wrong alarms and the mistake at Mumbai described below. The old way is the official method.
 
 | Pass mark | Old way, practice days | Old way, rehearsal | New way, rehearsal |
 |---|---|---|---|
@@ -219,7 +219,7 @@ The judge has a weak spot. Each of the three planes at Mumbai sent one single br
 
 The old way misses the last mark. It marks Mumbai on 24 October, and the judge sees no plane going wrong there. Three planes got an alarm within one hour. Two of them flew waiting circles and sent nothing for 4 and 7 minutes. The third one turned between two reports that were 50 seconds apart.
 
-The 1.26 leaves out Mumbai on 24 October, because the rule leaves out every marked airport day. With all airport days 32 of 21,113 flights get a wrong alarm, which is 1.52 in 1,000. On the four quiet days it was 0.86. So the method does worse on these normal days.
+The 1.26 leaves out Mumbai on 24 October, because the rule leaves out every marked airport day. With all airport days 32 of 21,113 flights get a wrong alarm, which is 1.52 in 1,000. On the four quiet days it was 0.86. So the method does worse on these normal days. One of the 32 planes also had a wrong GPS height, so that alarm may be right.
 
 A wrongly marked Mumbai is the same kind of mistake that kept the model out. The decision about the model stays, because its rule was about the 13 practice days. In the rehearsal the new way makes this mistake too, on 25 October.
 
