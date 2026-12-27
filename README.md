@@ -47,7 +47,7 @@ On the 7 days with jumps, planes claimed 144 times to be within 5 km of the bigg
 | miss check | 81 |
 | both together | 103 |
 
-Both checks are blind when a plane is silent for more than 15 minutes before it shows up at the wrong place. They can't see a slow drift either.
+Both checks are blind when a plane is silent for more than 15 minutes before it shows up at the wrong place. They can't see a slow drift either. The miss check also ignores a fake that moves a plane forward or back on its own path by up to 30 seconds of flight. That is 6.9 km at 450 knots.
 
 ## How to run it
 
