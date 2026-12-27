@@ -219,7 +219,7 @@ The judge has a weak spot. Each of the three planes at Mumbai sent one single br
 
 The old way misses the last mark. It marks Mumbai on 24 October, and the judge sees no plane going wrong there. Three planes got an alarm within one hour. Two of them flew waiting circles and sent nothing for 4 and 7 minutes. The third one turned between two reports that were 50 seconds apart.
 
-The 1.26 leaves out Mumbai on 24 October, because the rule leaves out every marked airport day. With all airport days 32 of 21,113 flights get a wrong alarm, which is 1.52 in 1,000. On the four quiet days it was 0.86. So the method does worse on these normal days. One of the 32 planes also had a wrong GPS height, so that alarm may be right.
+The 1.26 leaves out Mumbai on 24 October, because the rule leaves out every marked airport day. With all airport days 32 of 21,113 flights get a wrong alarm, which is 1.52 in 1,000. On the four quiet days it was 0.86. So the method does worse on these normal days. The plane of one of the 32 flights also had a wrong GPS height, so that alarm may be right.
 
 A wrongly marked Mumbai is the same kind of mistake that kept the model out. The decision about the model stays, because its rule was about the 13 practice days. In the rehearsal the new way makes this mistake too, on 25 October.
 
