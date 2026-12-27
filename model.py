@@ -45,15 +45,16 @@ def train(flights, seed):
     return trees.fit(numbers, fake_pairs(copies)[numbers.index])
 
 
-def answers(models, flights):
-    """how sure each model is that a pair is fake, from 0 to 1, and the average of all models
-
-    One row for each pair, with the row number of its later report. Pairs that a late time stamp can explain are left out.
-    """
-    numbers = pair_numbers(flights)
-    numbers = numbers[~is_clock_error(miss_table(flights))[numbers.index]]
+def ask(models, numbers):
+    """how sure each model is that a pair is fake, from 0 to 1, and the average of all models"""
     table = pd.DataFrame({name: model.predict_proba(numbers)[:, 1] for name, model in models.items()}, index=numbers.index)
     return table.assign(average=table.mean(axis=1))
+
+
+def answers(models, flights):
+    """the answers for each pair, with the row number of its later report. Pairs that a late time stamp can explain are left out"""
+    numbers = pair_numbers(flights)
+    return ask(models, numbers[~is_clock_error(miss_table(flights))[numbers.index]])
 
 
 def find_limits(table, flights):
