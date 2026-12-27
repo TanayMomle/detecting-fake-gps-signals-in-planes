@@ -37,3 +37,9 @@ def fake_sizes(fakes):
     chart.update_xaxes(type="log", tickvals=[0.5, 1, 2, 5, 12, 20, 40, 80], title_text="size of the fake in km")
     chart.update_yaxes(range=[0, 104], title_text="caught of 100")
     return chart.update_layout(margin=MARGIN)
+
+
+def second_opinion(opinions):
+    """near Delhi, the planes caught by the checks next to the planes with a wrong GPS height"""
+    delhi = opinions[opinions.airport == "Delhi"]
+    return bars_by_day(delhi.day, ("caught by the three checks", delhi.caught), ("wrong GPS height", delhi.wrong_height))

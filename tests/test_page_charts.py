@@ -1,6 +1,6 @@
 import pandas as pd
 
-from page_charts import fake_sizes, jumps_by_day
+from page_charts import fake_sizes, jumps_by_day, second_opinion
 
 
 def test_jumps_by_day_takes_the_highest_other_airport():
@@ -16,3 +16,9 @@ def test_fake_sizes_shows_all_checks_together():
     jumps, drifts = fake_sizes(fakes).data
     assert (list(jumps.x), list(jumps.y)) == ([1, 5], [32.0, 93.9])
     assert (list(drifts.x), list(drifts.y)) == ([1], [15.7])
+
+
+def test_second_opinion_shows_only_delhi():
+    opinions = pd.DataFrame({"day": ["2025-11-02"] * 2, "airport": ["Delhi", "Mumbai"], "planes": [500, 400], "caught": [71, 3], "wrong_height": [80, 1]})
+    caught, wrong_height = second_opinion(opinions).data
+    assert (list(caught.y), list(wrong_height.y)) == ([71], [80])
