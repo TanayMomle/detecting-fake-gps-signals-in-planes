@@ -13,15 +13,22 @@ def flight(number, north_km):
         "fake": np.array(north_km) > 0})
 
 
-# flight 1 moves by 30 km for three reports, flight 2 by 3 km, and flight 3 stays where it is
-FLIGHTS = pd.concat([flight(1, [0, 30, 30, 30, 0]), flight(2, [0, 3, 3, 3, 0]), flight(3, [0, 0, 0, 0, 0])], ignore_index=True)
+# flight 1 moves by 30 km for three reports and flight 2 by 3 km. Flight 3 stays where it is.
+# Flight 4 drifts by 1 km in each step, until it is back after 6 km
+FLIGHTS = pd.concat([
+    flight(1, [0, 30, 30, 30, 0]), flight(2, [0, 3, 3, 3, 0]), flight(3, [0, 0, 0, 0, 0]),
+    flight(4, [0, 1, 2, 3, 4, 5, 6, 0]),
+], ignore_index=True)
 
 
 def test_run_checks():
-    # 30 km in 10 seconds is a big jump. 3 km is only over the 1.37 km of the miss check
+    # 30 km in 10 seconds is a big jump. 3 km is only over the 1.37 km of the miss check, and so are the 6 km back
     found = run_checks(FLIGHTS)
     assert found["jump_rule"].flight.tolist() == [1, 1]
-    assert found["miss_check"].flight.tolist() == [1, 1, 2, 2]
+    assert found["miss_check"].flight.tolist() == [1, 1, 2, 2, 4]
+    # the drift check sees sums over 5.63 km: flight 1 while it is away, and flight 4 when it is 6 km away
+    assert found["drift_check"].flight.tolist() == [1, 1, 1, 4]
+    assert sorted(set(found["together"].flight)) == [1, 2, 4]
     # the way in is at the second report and the way back at the fifth
     assert found["jump_rule"].time.dt.second.tolist() == [10, 40]
 
@@ -36,9 +43,10 @@ def test_before_the_end():
     found = before_the_end(run_checks(FLIGHTS), FLIGHTS)
     assert found["jump_rule"].time.dt.second.tolist() == [10]
     assert found["miss_check"].flight.tolist() == [1, 2]
+    # the drift is seen before the plane jumps back
+    assert found["drift_check"].flight.tolist() == [1, 1, 1, 4]
 
 
 def test_caught_of():
-    # the jump rule catches 1 of 3 flights and the miss check 2 of 3
-    caught = caught_of(run_checks(FLIGHTS), 3, 100)
-    assert {check: round(share, 1) for check, share in caught.items()} == {"jump_rule": 33.3, "miss_check": 66.7}
+    # of 4 flights the jump rule catches 1, the miss check 3, the drift check 2, and all together catch 3
+    assert caught_of(run_checks(FLIGHTS), 4, 100) == {"jump_rule": 25, "miss_check": 75, "drift_check": 50, "together": 75}

@@ -1,16 +1,21 @@
 """Runs every check on the same flights and counts the flights it catches."""
+import pandas as pd
+
+from drift_check import drift_alarms
 from jump_rule import find_jumps
 from miss_check import alarms, find_misses
 
 
 def run_checks(flights):
-    """for each check a table with the flight and the time of every alarm"""
+    """for each check and for all together a table with the flight and the time of every alarm"""
     # the jump rule looks for the same plane, but here each flight counts alone
     jumps = find_jumps(flights.assign(icao=flights.flight))
-    return {
+    found = {
         "jump_rule": jumps[["icao", "time_2"]].set_axis(["flight", "time"], axis=1),
         "miss_check": alarms(find_misses(flights))[["flight", "time"]],
+        "drift_check": drift_alarms(flights)[["flight", "time"]],
     }
+    return found | {"together": pd.concat(found.values())}
 
 
 def before_the_end(found, copies):
