@@ -57,3 +57,7 @@ Rows are sorted by plane, then by time. An empty value means the plane didn't se
 ## In the original archive
 
 Each plane has one file, `traces/xx/trace_full_<icao>.json`. It is packed with gzip although the name doesn't say so. `timestamp` is the start time and `trace` is a list of reports. In each report: 0 = seconds after the start, 1 = latitude, 2 = longitude, 3 = height or the word "ground", 4 = speed, 5 = direction, 8 = extra details or empty (`nic` and `nac_p` are in here, in about 1 of 4 reports), 9 = source, 10 = GPS height. The full description is in README-json.md of https://github.com/wiedehopf/readsb.
+
+## The list of towns
+
+`towns.csv` names the 343 towns with more than 5,000 people within 150 km of Delhi airport. It comes from [GeoNames](https://www.geonames.org), file `cities5000.zip`, downloaded on 27 December 2026, under the licence CC BY 4.0. `python fetch_towns.py` makes it again. I took out the entries that are only a part of a town. The project uses it to say which town is nearest to a place on the map.
