@@ -1,6 +1,13 @@
 import pandas as pd
 
-from final_limit import factor_for
+from final_limit import factor_for, lowest_limit
+
+
+def test_lowest_limit():
+    # in 4,000 flights 2 may get an alarm, so the third highest value decides: 4.321, rounded up to 4.33
+    assert lowest_limit(pd.Series([1.0, 9.0, 4.321, 7.0]), 4000) == 4.33
+    # in 3,999 flights only 1 may get an alarm
+    assert lowest_limit(pd.Series([1.0, 9.0, 4.321, 7.0]), 3999) == 7
 
 
 def test_factor():
