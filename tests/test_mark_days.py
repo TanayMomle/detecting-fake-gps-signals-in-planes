@@ -1,6 +1,6 @@
 import pandas as pd
 
-from mark_days import count_airport_days, most_in_one_hour, wrong_days
+from mark_days import busiest_hour, count_airport_days, most_in_one_hour, wrong_days
 
 
 def alarms(*rows):
@@ -17,6 +17,12 @@ def test_most_in_one_hour():
     assert most_in_one_hour(alarms(("a", "12:00:00"), ("b", "10:00:00"), ("c", "15:00:00"))) == 1
     # one plane with three alarms counts once
     assert most_in_one_hour(alarms(("a", "10:00:00"), ("a", "10:01:00"), ("a", "10:02:00"), ("b", "12:00:00"))) == 1
+
+
+def test_busiest_hour():
+    # the hour from 10:00 has only a and b, the one from 10:30 has b, c and d. From 11:20 it is 3 again, then the earlier hour counts
+    start, planes = busiest_hour(alarms(("a", "10:00:00"), ("b", "10:30:00"), ("c", "11:20:00"), ("d", "11:25:00"), ("e", "11:31:00")))
+    assert (start, planes) == (pd.Timestamp("2025-11-02 10:30"), 3)
 
 
 def test_count_airport_days():

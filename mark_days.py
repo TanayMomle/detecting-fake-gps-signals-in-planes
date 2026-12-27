@@ -10,12 +10,19 @@ FEWEST_PLANES = 3
 MUST_BE_MARKED = ["2025-10-30", "2025-10-31", "2025-11-01", "2025-11-02", "2025-11-03", "2025-11-04", "2025-11-05"]
 
 
-def most_in_one_hour(alarms):
-    """the most different planes with an alarm within 60 minutes"""
+def busiest_hour(alarms):
+    """the start of the 60 minutes with the most different planes, and the number of these planes"""
     alarms = alarms.sort_values("time")
     # the best hour can be moved until it starts with an alarm, so it is enough to try each alarm as the start
     ends = np.searchsorted(alarms.time, alarms.time + HOUR, side="right")
-    return max((alarms.icao.iloc[start:end].nunique() for start, end in enumerate(ends)), default=0)
+    planes = [alarms.icao.iloc[start:end].nunique() for start, end in enumerate(ends)]
+    best = int(np.argmax(planes))
+    return alarms.time.iloc[best], planes[best]
+
+
+def most_in_one_hour(alarms):
+    """the most different planes with an alarm within 60 minutes"""
+    return busiest_hour(alarms)[1] if len(alarms) else 0
 
 
 def count_airport_days(alarms, flights):
