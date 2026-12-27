@@ -33,9 +33,9 @@ def join_days(days):
     return flights.assign(flight=flights.groupby(["day", "flight"]).ngroup())
 
 
-def fake_groups(flights):
-    """the 20 groups of made fakes, always the same ones in the same order"""
-    rng = np.random.default_rng(SEED)
+def fake_groups(flights, seed=SEED):
+    """the 20 groups of made fakes. The same seed gives the same fakes in the same order"""
+    rng = np.random.default_rng(seed)
     for kind in KINDS:
         for size in SIZES_KM:
             yield {"kind": kind, "size_km": size, "fakes": FAKES}, make_fakes(flights, kind, size, FAKES, rng)

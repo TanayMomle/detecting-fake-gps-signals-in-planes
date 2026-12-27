@@ -38,9 +38,14 @@ def count_group(group, copies, trained):
     return group | caught_of(found, FAKES, 100), group | caught_of(before_the_end(found, copies), FAKES, 100)
 
 
+def count_fakes(flights, trained, seed=SEED):
+    """how many of 100 made fakes each check and each way catches, with and without the way back"""
+    rows = joblib.Parallel(n_jobs=AT_ONCE)(joblib.delayed(count_group)(*group, trained) for group in fake_groups(flights, seed))
+    return [pd.DataFrame(part) for part in zip(*rows)]
+
+
 def made_fakes(quiet, trained):
-    rows = joblib.Parallel(n_jobs=AT_ONCE)(joblib.delayed(count_group)(*group, trained) for group in fake_groups(quiet))
-    whole, before = (pd.DataFrame(part) for part in zip(*rows))
+    whole, before = count_fakes(quiet, trained)
     save("model_fakes", whole.round(1))
     save("model_fakes_before_the_end", before.round(1))
     return whole, before
