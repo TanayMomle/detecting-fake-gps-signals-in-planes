@@ -45,9 +45,10 @@ def look_at(day, places):
     }
     if day in DELHI_DAYS:
         missed = delhi.icao[delhi.wrong_height & ~delhi.caught]
-        untouched = delhi.icao[~delhi.wrong_height & ~delhi.caught]
+        others = {"caught_only": delhi.caught & ~delhi.wrong_height, "neither": ~delhi.caught & ~delhi.wrong_height}
         seen["missed"] = missed_table(reports, flights, set(missed), set(find_jumps(reports).icao), places).assign(day=day)
-        seen["untouched"] = km_to_places(reports[reports.icao.isin(untouched)], places)
+        for group, planes in others.items():
+            seen[group] = km_to_places(reports[reports.icao.isin(delhi.icao[planes])], places)
     return seen
 
 
@@ -94,10 +95,11 @@ def main():
     save("two_opinions", counts[["day", "airport", "planes", "caught", "wrong_height"]])
     draw_days(counts[counts.airport == "Delhi"], DELHI_DAYS).savefig(RESULTS / "two_opinions.png")
     save("plane_by_plane", four_groups({day: days[day]["delhi"] for day in DELHI_DAYS}))
-    missed, untouched = together("missed", DELHI_DAYS), together("untouched", DELHI_DAYS)
+    missed = together("missed", DELHI_DAYS)
     save("missed_planes", missed[["day", *missed.columns.drop("day")]].round(1))
     save("missed_facts", pd.DataFrame(missed_facts(missed).items(), columns=["fact", "planes"]))
-    save("missed_near_places", pd.DataFrame({"missed": near_places(missed.filter(like="km_to_place")), "neither": near_places(untouched)})
+    groups = {"missed": missed.filter(like="km_to_place")} | {group: together(group, DELHI_DAYS) for group in ("caught_only", "neither")}
+    save("near_places", pd.DataFrame({group: near_places(km) | {"all planes": len(km)} for group, km in groups.items()})
          .rename_axis("within_25_km_of").reset_index())
     save("late_flight_dates", count_dates(together("delhi_reports"), together("delhi_alarms"), LATE_DATES))
     save("odd_planes", odd_planes())

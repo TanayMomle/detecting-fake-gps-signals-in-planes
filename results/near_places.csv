@@ -1,0 +1,7 @@
+within_25_km_of,missed,caught_only,neither
+place 1,75,30,113
+place 2,27,64,2793
+place 3,56,27,96
+place 1 or 3,75,30,173
+any place,100,66,2797
+all planes,107,66,3794
