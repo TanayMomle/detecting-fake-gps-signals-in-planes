@@ -23,9 +23,9 @@ from one_plane import INDIA
 
 CLOSED_DAYS = Path("fresh")
 FOLDER = RESULTS / "after_the_test"
-# the second in India with the most late planes, and what came in shortly before it
-LATE_BATCH = pd.Timestamp("2026-11-18 21:28:37")
-BEFORE, AFTER = pd.Timedelta(seconds=20), pd.Timedelta(seconds=2)
+# the second in India in which the most planes got an alarm from a late report, and what came in shortly before it
+LATE_BATCH = pd.Timestamp("2026-11-18 20:02:44")
+BEFORE, AFTER = pd.Timedelta(seconds=35), pd.Timedelta(seconds=2)
 
 
 def describe_airport_day(reports, flights, misses, found):

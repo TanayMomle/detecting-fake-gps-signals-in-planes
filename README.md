@@ -277,7 +277,7 @@ I did this after the fair test, and it changes no result. These are the nine air
 
 A flight that stays on its own path claims places where it really flies, at the wrong time. That fits a late time stamp. On the seven Delhi days 7 of 262 caught flights stayed on their path, here 459 of 513. The GPS height agrees: near Delhi 183 of 249 caught planes sent a wrong one, here 1 of 396.
 
-On 18 November one batch is easy to see. No report came in near Hyderabad for 15 seconds, from 21:28:22 to 21:28:36 in India. In the next 2 seconds 38 came in. Around the other airports the reports went on. My data can't show why they were late.
+On 18 November one batch is easy to see (`results/after_the_test/one_late_batch.csv`). From 20:02:11 to 20:02:43 in India 1 report came in near Hyderabad. In the next 2 seconds 28 came in, and 10 planes got an alarm at once. They were 33 to 40 seconds late. Around the other airports the reports went on. My data can't show why they were late.
 
 10 planes had a wrong GPS height on the closed days, far too few near one airport for a real event. For two of them a fake signal is possible, one near Bengaluru on 14 October and one near Delhi in the night after 18 November. A short web search on 28 December 2026 found no report about fake signals for these two dates. The judge names no real event, so there was no event to look up.
 
