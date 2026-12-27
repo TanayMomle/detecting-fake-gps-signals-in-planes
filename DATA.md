@@ -1,0 +1,59 @@
+# About the flight files
+
+The files in `data/` and `fresh-days.zip` were cut from the open daily archives of adsb.lol, a group of volunteers who receive plane signals. The full archives are 3 to 4 GB a day, so they were made smaller first.
+
+## Where they come from
+
+- Practice days: https://github.com/adsblol/globe_history_2025
+- Fresh days: https://github.com/adsblol/globe_history_2026
+- Licence: Open Database License (ODbL) 1.0. You may use and share the data. Name adsb.lol as the source, and share your cut-down copy under the same licence.
+
+`PREFERRED_RELEASES.txt` in those repos has one line per day with the links of its parts (`.tar.aa` and `.tar.ab`). The parts joined in order make one tar file.
+
+## Which days
+
+- `data/`: 27 October to 8 November 2025, 13 days in a row. These are the practice days. They were looked at before the pass marks were written, and all settings are chosen on them.
+- `fresh-days.zip`: 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026. They were drawn at random from all 2026 days up to 30 November, leaving out 10 March, 15 July and 20 October, which had already been looked at. Only rows and planes were counted in them. Nobody has searched them for fake signals, so they are the fair test at the end.
+
+One file is one UTC day (Universal Time, 5 hours 30 minutes behind India). It covers 05:30 in the morning to 05:30 the next morning in India.
+
+The archive also puts a few older reports into each file. In the 13 practice files these are 54 to 261 reports per file, from 1 to 4 planes. `load.py` leaves them out, because they belong to a day before.
+
+## What was kept
+
+1. Only planes in the air. Reports from the ground are out.
+2. Only reports that the plane itself sent (the source in the archive starts with `adsb`).
+3. Only reports within 150 km of one of six airports (earth radius 6371 km, haversine formula):
+
+| Airport | Latitude | Longitude |
+|---|---|---|
+| Delhi | 28.5665 | 77.1031 |
+| Mumbai | 19.09 | 72.87 |
+| Bengaluru | 13.2 | 77.7 |
+| Hyderabad | 17.24 | 78.43 |
+| Kolkata | 22.65 | 88.45 |
+| Chennai | 12.99 | 80.17 |
+
+4. Planes whose id starts with `~` are out (their id is not a real one). Owner names were not copied.
+
+## Columns
+
+Most numbers are stored as whole numbers because that packs smaller. Divide by the number in the last column to get the real value.
+
+| Column | Meaning | Divide by |
+|---|---|---|
+| icao | id of the plane, 6 letters and digits | |
+| type | plane model, for example A20N | |
+| time | seconds since 1 January 1970, UTC | 100 |
+| lat, lon | position the plane says it has, in degrees | 100000 |
+| height_ft | height from air pressure, in feet | 1 |
+| speed_kt | speed over the ground, in knots (1 knot = 1.852 km/h) | 10 |
+| direction_deg | direction of movement, 0 = north, 90 = east | 10 |
+| gps_height_ft | height from GPS, in feet | 1 |
+| nic, nac_p | how good the plane says its own GPS is, higher is better, -1 = not sent | 1 |
+
+Rows are sorted by plane, then by time. An empty value means the plane didn't send that number.
+
+## In the original archive
+
+Each plane has one file, `traces/xx/trace_full_<icao>.json`. It is packed with gzip although the name doesn't say so. `timestamp` is the start time and `trace` is a list of reports. In each report: 0 = seconds after the start, 1 = latitude, 2 = longitude, 3 = height or the word "ground", 4 = speed, 5 = direction, 8 = extra details or empty (`nic` and `nac_p` are in here, in about 1 of 4 reports), 9 = source, 10 = GPS height. The full description is in README-json.md of https://github.com/wiedehopf/readsb.
