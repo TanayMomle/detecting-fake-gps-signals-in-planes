@@ -1,0 +1,11 @@
+# flight files, too big for git
+data/
+fresh/
+*.zip
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
