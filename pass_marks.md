@@ -1,26 +1,59 @@
 # Pass marks
 
-Pass marks say what counts as good enough. I set these on 27 December 2026. At that point the project had no detection code and no results.
-
-A flight is caught when the project says its position is fake. A sudden jump is a fake that moves the position to a wrong place at once. A slow drift moves it away from the true path a little at a time.
+Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. The numbers in the marks did not change.
 
 ## The marks
 
 1. Sudden jumps of 5 km or more: at least 90 of 100 caught.
 2. Slow drifts that reach 20 km or more: at least 90 of 100 caught.
-3. Wrong alarms (normal flights that get caught): at most 2 in 1,000 normal flights.
+3. Wrong alarms (normal flights that get an alarm): at most 2 in 1,000 normal flights.
 4. An airport is marked for a day when 3 or more planes are caught within one hour. All 7 Delhi days, 30 October to 5 November 2025, must be marked. No other practice day may be marked at any of the 6 airports.
 5. The 10 fresh days stay zipped until the fair test and are used once.
 
-The airports are Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata and Chennai. A day is one data file, which covers one UTC day (05:30 in the morning to 05:30 the next morning in India). For mark 4 that makes 13 days times 6 airports, so 78 airport days: 7 must be marked and 71 must stay unmarked.
+The airports are Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata and Chennai. For mark 4 that makes 13 days times 6 airports, so 78 airport days: 7 must be marked and 71 must stay unmarked.
 
 If a mark is missed, it stays here as it is and I report the miss.
+
+## What the words mean
+
+One day is one data file. It covers one UTC day (Universal Time), which is 05:30 in the morning to 05:30 the next morning in India.
+
+A new flight starts when a plane is silent for more than 15 minutes. Flights with fewer than 30 reports or shorter than 5 minutes are dropped. A flight belongs to the airport nearest to its first report.
+
+A sudden jump is a fake that moves the position to a wrong place at once. A slow drift moves it away from the true path a little at a time. The size of a drift is the distance it reaches.
+
+A fake is caught when its flight gets an alarm.
+
+A normal flight, for mark 3, is every untouched flight at all 6 airports on the quiet days 29 October, 6 November, 7 November and 8 November 2025. In the fair test it is every untouched flight of an airport day that isn't marked.
+
+## The made fakes
+
+Nobody has written down which real flights got a fake signal. So I put fakes into normal flights, where the right answer is known.
+
+- A made fake moves only the position. Speed, direction and height stay as they were.
+- For training, half of the flights of 27 October get one fake each.
+- For testing there are 1,500 fakes for each kind (jump and drift) and each size (0.5, 1, 2, 3, 5, 8, 12, 20, 40 and 80 km). They go into normal flights.
+- Each size counts alone. Every jump size from 5 km up and every drift size from 20 km up has to reach 90 of 100.
+
+This has a limit. A real fake can also change the speed and direction so that everything fits. Then the method can only see the jump into the fake and the jump out of it.
+
+## Why these numbers
+
+They come from a first trial on the practice days, done before this project. The trial isn't in this repo, so nobody can check it here.
+
+- The trial caught about 95 of 100 at jumps of 5 km and at drifts of 20 km. The mark of 90 is a bit below that.
+- It gave less than 1 wrong alarm in 1,000. The mark of 2 in 1,000 means about 9 alarms on a day with 4,700 flights. One person can check that many by hand.
+- One plane alone can have a broken receiver. Three near the same airport within an hour point to something outside the planes. Quiet days in the trial had at most 2.
+- The dates of the Delhi days also come from the trial. The project has to show them again from the data.
 
 ## Days looked at before these marks were set
 
 | Days | Looked at before? | Used for |
 |---|---|---|
-| 27 October to 8 November 2025 (13 days) | yes | practice, choosing all settings |
+| 27 October 2025 | yes | training only |
+| 28 October 2025 | yes | setting limits only |
+| 29 October, 6, 7 and 8 November 2025 | yes | normal flights and made fakes for testing |
+| 30 October to 5 November 2025 | yes | the 7 Delhi days |
 | 10 March, 15 July and 20 October 2026 | yes | nothing, left out of the draw for fresh days |
 | 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026 (10 days) | only the number of rows and planes | the fair test |
 
