@@ -2,9 +2,27 @@
 
 Someone on the ground can send out a false GPS signal, and planes nearby then believe they are somewhere else. This project looks for such planes in open flight data. Every few seconds a plane sends its position, height, speed and direction. Volunteers receive these messages and publish them.
 
-The first case is Delhi. In early November 2025 crews [reported wrong GPS data](https://ops.group/blog/delhi-gps-interference-new-pilot-reporting-procedure/) near the airport for about a week.
+## Result of the fair test
 
-## What works so far
+I fixed the method and the pass marks first and then tested them on 10 days from 2026 that nobody had searched for fake signals. The test ran one time, on 28 December 2026, with 46,522 flights near six Indian airports. One of the marks failed.
+
+| Pass mark | Practice days | Closed days | |
+|---|---|---|---|
+| 1. jumps from 5 km: at least 90 of 100 caught | 93.9 | 93.8 | passed |
+| 2. drifts from 20 km: at least 90 of 100 caught | 97.9 | 97.0 | passed |
+| 3. at most 2 wrong alarms in 1,000 normal flights | 0.86 | 1.34 | passed |
+| 4. airport days marked as they should be: all | 78 of 78 | 51 of 60 | failed |
+| 5. the closed days are used once | | one run | passed |
+
+The jumps and drifts are fakes that I put into copies of normal flights. An airport is marked for a day when 3 or more planes near it get an alarm within one hour. On the closed days the GPS height of the planes says which airports had fake signals, and it says none. My method marked 9 airport days, 6 of them at Hyderabad.
+
+Mark 3 leaves out the flights of marked airport days. With all flights it is 12.21 wrong alarms in 1,000, far more than the mark allows.
+
+I looked for the cause after the test, and this changes no result. Many reports near Hyderabad came in about 30 to 45 seconds late, so the planes seemed to stand still and then to jump ahead. My checks take that for a wrong position. A next version has to tell the two apart, and it needs new closed days for its own test. All numbers are in [pass_marks.md](pass_marks.md).
+
+## What the project does
+
+The first case is Delhi. In early November 2025 crews [reported wrong GPS data](https://ops.group/blog/delhi-gps-interference-new-pilot-reporting-procedure/) near the airport for about a week.
 
 ### The rule for big jumps
 
@@ -75,7 +93,7 @@ On the four quiet days the jump rule gives 0 wrong alarms, the miss check 11 and
 | at most 2 wrong alarms in 1,000 normal flights | 0.86 | reached on the practice days |
 | 3 or more planes within one hour on the 7 Delhi days, and nowhere else on the 13 days and 6 airports | 78 of 78 right | reached on the practice days |
 
-Without the way back the jumps of 5 km would be at 83.9 and the drifts of 20 km at 94.9. Only the final test on the closed days can prove a mark.
+Without the way back the jumps of 5 km would be at 83.9 and the drifts of 20 km at 94.9. I chose the limits on practice days, so only the closed days could prove a mark.
 
 ### Test on real fakes
 
@@ -188,7 +206,7 @@ So the decision hangs on very little. The two answers near Mumbai are 0.935 and 
 
 ### A judge for the closed days
 
-For the 10 closed days nobody knows which airports had fake signals. So the fair test needs a judge, and the judge is the GPS height. A plane went wrong when its GPS height was normal and then, at most 15 minutes later, 3,000 ft or more below the pressure height. Three such planes near one airport make a real event for that day. A plane that arrives with a wrong height doesn't count, because the fake signal reached it somewhere else.
+For the 10 closed days nobody knew which airports had fake signals. So the fair test needs a judge, and the judge is the GPS height. A plane went wrong when its GPS height was normal and then, at most 15 minutes later, 3,000 ft or more below the pressure height. Three such planes near one airport make a real event for that day. A plane that arrives with a wrong height doesn't count, because the fake signal reached it somewhere else.
 
 I tried the judge on the 18 days I know, which are 108 airport days. It names the seven Delhi days and nothing else:
 
@@ -224,6 +242,44 @@ The 1.26 leaves out Mumbai on 24 October, because the rule leaves out every mark
 A wrongly marked Mumbai is the same kind of mistake that kept the model out. The decision about the model stays, because its rule was about the 13 practice days. In the rehearsal the new way makes this mistake too, on 25 October.
 
 The numbers of the new way are too good here. The model was trained on 22, 23 and 24 October, and its limit comes from 25, 26 and 28 October.
+
+### The model on the closed days
+
+The model ran next to the three checks in the fair test, as a comparison:
+
+| On the closed days | Old way (official) | New way |
+|---|---|---|
+| jumps of 1 km caught, of 100 | 25.9 | 58.8 |
+| jumps of 2 km caught, of 100 | 63.9 | 80.1 |
+| jumps of 5 km caught, of 100 | 93.8 | 94.5 |
+| drifts of 20 km caught, of 100 | 97.0 | 98.7 |
+| wrong alarms in 1,000 normal flights | 1.34 | 1.81 |
+| airport days right | 51 of 60 | 50 of 60 |
+| planes with a wrong GPS height caught | 5 of 10 | 5 of 10 |
+
+It finds more small jumps again and gives more wrong alarms again. It misses mark 4 too.
+
+### A closer look at the closed days
+
+I did this after the fair test, and it changes no result. These are the nine airport days that the old way marked:
+
+| Airport day in 2026 | Planes caught | Most within one hour | Flights caught | Flights that stayed on their own path |
+|---|---|---|---|---|
+| Hyderabad, 6 August | 4 | 3 | 4 | 3 |
+| Chennai, 6 August | 3 | 3 | 3 | 3 |
+| Hyderabad, 17 September | 28 | 6 | 30 | 24 |
+| Hyderabad, 22 September | 19 | 6 | 19 | 19 |
+| Hyderabad, 14 October | 22 | 4 | 22 | 18 |
+| Hyderabad, 7 November | 28 | 6 | 31 | 28 |
+| Hyderabad, 18 November | 208 | 49 | 310 | 272 |
+| Bengaluru, 18 November | 71 | 12 | 81 | 80 |
+| Chennai, 18 November | 13 | 4 | 13 | 12 |
+
+A flight that stays on its own path claims places where it really flies, at the wrong time. That fits a late time stamp. On the seven Delhi days 7 of 262 caught flights stayed on their path, here 459 of 513. The GPS height agrees: near Delhi 183 of 249 caught planes sent a wrong one, here 1 of 396.
+
+On 18 November one batch is easy to see. No report came in near Hyderabad for 15 seconds, from 21:28:22 to 21:28:36 in India. In the next 2 seconds 38 came in. Around the other airports the reports went on. My data can't show why they were late.
+
+10 planes had a wrong GPS height on the closed days, far too few near one airport for a real event. For two of them a fake signal is possible, one near Bengaluru on 14 October and one near Delhi in the night after 18 November. A short web search on 28 December 2026 found no report about fake signals for these two dates. The judge names no real event, so there was no event to look up.
 
 ## How to run it
 
@@ -263,12 +319,17 @@ The fair test takes a folder with day files and a folder for its tables. It stop
 .venv\Scripts\python fair_test.py data/more results/rehearsal_again
 ```
 
+The tables of the closer look need the 13 days, the five days in `data/more/` and the 10 days of 2026 in a folder `fresh/`. The dates are in [DATA.md](DATA.md). `fetch.py` takes a date of 2026 too, but so far it was only run for a day in 2025. The closer look takes about 15 seconds:
+
+```
+.venv\Scripts\python after_the_test.py
+```
+
 ## What comes next
 
-1. The fair test on 10 days from 2026, which are still closed. It runs one time. The three checks give the result there, and the model runs next to them as a comparison. The rules are in [pass_marks.md](pass_marks.md).
-2. A web page that replays the hour with the most planes caught near Delhi: 2 November from 16:59:38 to 17:59:38 in India, with 33 planes (`results/busiest_hour.csv`).
+A web page that replays the hour with the most planes caught near Delhi: 2 November 2025 from 16:59:38 to 17:59:38 in India, with 33 planes (`results/busiest_hour.csv`).
 
-[pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result. No mark is proved yet.
+[pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result, and the result of the fair test is in it.
 
 ## Data
 
