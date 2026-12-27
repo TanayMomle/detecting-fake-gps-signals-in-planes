@@ -1,9 +1,10 @@
-"""Compares the results of the practice days with pass marks 1, 2 and 3. Only the fair test can prove a mark."""
+"""Compares the results of the practice days with the pass marks. Only the fair test can prove a mark."""
 import pandas as pd
 
 # the marks from pass_marks.md
 JUMPS_FROM_KM, DRIFTS_FROM_KM, CAUGHT_OF_100 = 5, 20, 90
 WRONG_IN_1000 = 2
+STATE = {True: "reached on the practice days", False: "not reached"}
 
 
 def worst(made, kind, from_km):
@@ -20,4 +21,10 @@ def compare_with_marks(made, made_before_the_end, wrong_in_1000):
          worst(made_before_the_end, "drift", DRIFTS_FROM_KM), drifts >= CAUGHT_OF_100],
         ["3. wrong alarms in 1,000 normal flights", f"at most {WRONG_IN_1000}", wrong_in_1000, None, wrong_in_1000 <= WRONG_IN_1000],
     ], columns=["mark", "needed", "result", "without_the_way_back", "state"])
-    return table.assign(state=table.state.map({True: "reached on the practice days", False: "not reached"}))
+    return table.assign(state=table.state.map(STATE))
+
+
+def add_mark_4(table, airport_days, wrong):
+    """adds the line for mark 4. wrong is the number of airport days that aren't marked as they should be"""
+    row = ["4. airport days marked as they should be", f"all {airport_days}", airport_days - wrong, None, STATE[wrong == 0]]
+    return pd.concat([table, pd.DataFrame([row], columns=table.columns)], ignore_index=True)
