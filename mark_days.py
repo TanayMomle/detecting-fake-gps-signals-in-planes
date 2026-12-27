@@ -36,10 +36,19 @@ def count_airport_days(alarms, flights):
     return table.rename_axis("day")
 
 
+def unlike(counts, needed):
+    """the airport days that are marked and may not be, or that are not marked and have to be. needed says which have to be"""
+    wrong = ((counts >= FEWEST_PLANES) != needed).stack()
+    return wrong.index[wrong].tolist()
+
+
 def wrong_days(counts):
-    """the airport days that are marked and may not be, or that are not marked and have to be"""
-    marked = counts >= FEWEST_PLANES
+    """the airport days of the practice days that aren't marked as they should be"""
     needed = pd.DataFrame(False, index=counts.index, columns=counts.columns)
     needed.loc[needed.index.isin(MUST_BE_MARKED), "Delhi"] = True
-    wrong = (marked != needed).stack()
-    return wrong.index[wrong].tolist()
+    return unlike(counts, needed)
+
+
+def days_unlike_the_judge(counts, events):
+    """the same for days nobody knows. events has the planes that went wrong near each airport, from judge.py"""
+    return unlike(counts, events >= FEWEST_PLANES)

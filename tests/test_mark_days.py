@@ -1,6 +1,6 @@
 import pandas as pd
 
-from mark_days import busiest_hour, count_airport_days, most_in_one_hour, wrong_days
+from mark_days import busiest_hour, count_airport_days, days_unlike_the_judge, most_in_one_hour, wrong_days
 
 
 def alarms(*rows):
@@ -47,3 +47,13 @@ def test_wrong_days():
     # Mumbai on 2 November and Delhi on 6 November may not be marked, and 2 planes don't mark an airport
     counts = pd.DataFrame({"Delhi": [3, 2, 4], "Mumbai": [3, 2, 0]}, index=["2025-11-02", "2025-11-03", "2025-11-06"])
     assert wrong_days(counts) == [("2025-11-02", "Mumbai"), ("2025-11-03", "Delhi"), ("2025-11-06", "Delhi")]
+
+
+def test_days_unlike_the_judge():
+    # Delhi on 1 March: 3 planes went wrong and 3 were caught, so both agree. Mumbai: 3 went wrong, only 2 were caught.
+    # On 2 March 2 planes went wrong at Delhi, which is no real event, so its mark is wrong
+    counts = pd.DataFrame({"Delhi": [3, 4], "Mumbai": [2, 0]}, index=["2026-03-01", "2026-03-02"])
+    events = pd.DataFrame({"Delhi": [3, 2], "Mumbai": [3, 0]}, index=["2026-03-01", "2026-03-02"])
+    assert days_unlike_the_judge(counts, events) == [("2026-03-01", "Mumbai"), ("2026-03-02", "Delhi")]
+    # without a real event no airport day may be marked
+    assert days_unlike_the_judge(counts, events * 0) == [("2026-03-01", "Delhi"), ("2026-03-02", "Delhi")]
