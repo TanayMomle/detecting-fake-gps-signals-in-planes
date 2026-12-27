@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from fair_tables import count_wrong_alarms, coverage, normal_flights, planes_too_low
+from fair_tables import count_too_low, count_wrong_alarms, coverage, normal_flights, planes_too_low
 
 DELHI, MUMBAI = (28.6, 77.1), (19.1, 72.9)
 
@@ -39,6 +39,26 @@ def test_planes_too_low():
     first = pd.DataFrame({"icao": ["a", "a", "b"], "height_ft": 5000, "gps_height_ft": [2000, 2000, 2025]})
     second = pd.DataFrame({"icao": ["a", "b"], "height_ft": 5000, "gps_height_ft": [5000, 1850]})
     assert planes_too_low({"d1": first, "d2": second}).tolist() == [("d1", "a"), ("d2", "b")]
+
+
+def test_count_too_low():
+    # d1 has 4 planes with a wrong height: the old way catches a, the new way a, b and c. Plane x is caught but its height was fine.
+    # On d2 plane a is wrong again and nobody catches it there, d3 has no wrong height
+    too_low = pd.MultiIndex.from_tuples([("d1", "a"), ("d1", "b"), ("d1", "c"), ("d1", "e"), ("d2", "a")], names=["day", "icao"])
+    caught = {"old_way": pd.MultiIndex.from_tuples([("d1", "a"), ("d2", "x")]), "new_way": pd.MultiIndex.from_tuples([("d1", "a"), ("d1", "b"), ("d1", "c")])}
+    table = count_too_low(too_low, ["d1", "d2", "d3"], caught).set_index("day")
+    assert list(table.columns) == ["planes", "old_way", "new_way", "old_way_of_100", "new_way_of_100"]
+    assert table.loc["d1"].tolist() == [4, 1, 3, 25, 75]
+    assert table.loc["d2"].tolist() == [1, 0, 0, 0, 0]
+    assert table.loc["d3"].tolist()[:3] == [0, 0, 0] and pd.isna(table.loc["d3", "old_way_of_100"])
+    assert table.loc["all"].tolist() == [5, 1, 3, 20, 60]
+
+
+def test_no_wrong_height_at_all():
+    fine = pd.DataFrame({"icao": ["a"], "height_ft": 5000, "gps_height_ft": 5000})
+    too_low = planes_too_low({"d1": fine, "d2": fine})
+    table = count_too_low(too_low, ["d1", "d2"], {"old_way": pd.MultiIndex.from_tuples([("d1", "a")])}).set_index("day")
+    assert table.planes.tolist() == [0, 0, 0] and table.old_way.tolist() == [0, 0, 0]
 
 
 def test_count_wrong_alarms():
