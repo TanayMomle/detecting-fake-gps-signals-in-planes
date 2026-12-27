@@ -1,4 +1,4 @@
-"""Puts made fakes into the quiet days and writes how many of them each check catches to results/.
+"""Tests all checks on made fakes and on normal flights and writes the results to results/.
 
     python fake_results.py
 """
@@ -9,6 +9,7 @@ from all_checks import before_the_end, caught_of, run_checks
 from load import cut_into_flights
 from made_fakes import make_fakes
 from miss_results import QUIET_DAYS, reports_of, save
+from wrong_alarms import count_each_check
 
 KINDS = "jump", "drift"
 SIZES_KM = 0.5, 1, 2, 3, 5, 8, 12, 20, 40, 80
@@ -38,7 +39,9 @@ def made_fakes(flights):
 
 
 def main():
-    made_fakes(join_days({day: cut_into_flights(reports_of(day)) for day in QUIET_DAYS}))
+    quiet = join_days({day: cut_into_flights(reports_of(day)) for day in QUIET_DAYS})
+    made_fakes(quiet)
+    save("wrong_alarms_each_check", count_each_check(quiet, run_checks(quiet)))
 
 
 if __name__ == "__main__":
