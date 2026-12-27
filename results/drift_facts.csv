@@ -1,0 +1,8 @@
+fact,value
+"28 October, flights",4915.0
+"28 October, limit in km",5.63
+"28 October, flights with an alarm",2.0
+"28 October, middle value of the highest sum in km",0.35
+"29 October 08:50 and 08:51, planes with a late time stamp",28.0
+"29 October 08:50 and 08:51, their highest sum in km",3.19
+"29 October 08:50 and 08:51, highest sum of all planes in km",3.19

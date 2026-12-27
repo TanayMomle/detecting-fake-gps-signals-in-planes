@@ -8,12 +8,13 @@ import numpy as np
 import pandas as pd
 
 from all_checks import before_the_end, caught_of, run_checks
-from drift_check import drift_alarms
+from drift_check import LIMIT_KM, drift_alarms, drift_km
+from final_limit import lowest_limit
 from jump_rule import find_jumps
 from load import cut_into_flights
 from made_fakes import make_fakes
-from miss_check import alarms, find_misses
-from miss_results import DELHI_DAYS, QUIET_DAYS, RESULTS, reports_of, save
+from miss_check import alarms, find_misses, over_limit
+from miss_results import CLOCK_DAY, CLOCK_ERROR, DELHI_DAYS, LIMIT_DAY, QUIET_DAYS, RESULTS, between, reports_of, save
 from real_fakes import count_checks, planes_at
 from wrong_alarms import count_each_check
 
@@ -44,6 +45,31 @@ def made_fakes(flights):
     save("made_fakes_before_the_end", pd.DataFrame(before).round(1))
 
 
+def highest_sums(flights):
+    """the highest sum of misses of each flight"""
+    return pd.Series(drift_km(flights)).groupby(flights.flight).max()
+
+
+def drift_limit():
+    flights = cut_into_flights(reports_of(LIMIT_DAY))
+    highest = highest_sums(flights)
+    limit = lowest_limit(highest, len(highest))
+    if limit != LIMIT_KM:
+        raise SystemExit(f"{LIMIT_DAY} gives {limit} km, but drift_check.py uses {LIMIT_KM}. Change LIMIT_KM or look at what changed in the data.")
+    flights = cut_into_flights(reports_of(CLOCK_DAY))
+    late = between(over_limit(find_misses(flights)), *CLOCK_ERROR).flight
+    sums = between(flights.assign(sum_km=drift_km(flights)), *CLOCK_ERROR)
+    save("drift_facts", pd.DataFrame({
+        "28 October, flights": len(highest),
+        "28 October, limit in km": limit,
+        "28 October, flights with an alarm": (highest > limit).sum(),
+        "28 October, middle value of the highest sum in km": highest.median().round(2),
+        "29 October 08:50 and 08:51, planes with a late time stamp": late.nunique(),
+        "29 October 08:50 and 08:51, their highest sum in km": sums[sums.flight.isin(late)].sum_km.max().round(2),
+        "29 October 08:50 and 08:51, highest sum of all planes in km": sums.sum_km.max().round(2),
+    }.items(), columns=["fact", "value"]))
+
+
 def real_planes():
     biggest = pd.read_csv(RESULTS / "crowded_places.csv").iloc[0]
     days = {}
@@ -60,6 +86,7 @@ def real_planes():
 
 
 def main():
+    drift_limit()
     quiet = join_days({day: cut_into_flights(reports_of(day)) for day in QUIET_DAYS})
     made_fakes(quiet)
     save("wrong_alarms_each_check", count_each_check(quiet, run_checks(quiet)))
