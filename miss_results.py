@@ -8,9 +8,11 @@ import pandas as pd
 
 from clock_error import by_minute, reports_by_second
 from false_alarms import count_alarms
+from jump_rule import find_jumps
 from load import cut_into_flights, read_reports
 from miss_check import alarms, find_misses, over_limit
 from normal_miss import by_gap
+from real_fakes import count_catches, planes_at
 
 RESULTS = Path("results")
 # the only day used to see how big the miss normally is, see pass_marks.md
@@ -19,6 +21,7 @@ NORMAL_DAY = "2025-10-27"
 CLOCK_DAY = "2025-10-29"
 CLOCK_MINUTE = "2025-10-29 08:50:15", "2025-10-29 08:51:14"
 QUIET_DAYS = "2025-10-29", "2025-11-06", "2025-11-07", "2025-11-08"
+DELHI_DAYS = "2025-10-30", "2025-10-31", "2025-11-01", "2025-11-02", "2025-11-03", "2025-11-04", "2025-11-05"
 
 
 def reports_of(day):
@@ -47,6 +50,13 @@ def main():
     save("false_alarm_days", count_alarms(quiet))
     found = pd.concat(quiet[day][1] for day in QUIET_DAYS)
     save("false_alarms", found.round({"km": 3, "along_seconds": 2, "across_km": 3}))
+    biggest = pd.read_csv(RESULTS / "crowded_places.csv").iloc[0]
+    delhi = {}
+    for day in DELHI_DAYS:
+        reports = reports_of(day)
+        caught = alarms(find_misses(cut_into_flights(reports)))
+        delhi[day] = planes_at(reports, biggest), set(find_jumps(reports).icao), set(caught.icao)
+    save("real_fakes", count_catches(delhi))
 
 
 if __name__ == "__main__":
