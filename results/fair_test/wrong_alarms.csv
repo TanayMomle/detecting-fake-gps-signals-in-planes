@@ -1,0 +1,13 @@
+flights_of,check,flights,flights_with_alarm,per_1000,planes_with_alarm,with_a_wrong_gps_height
+airport days without a mark,jump_rule,40989,5,0.12,4,1
+airport days without a mark,miss_check,40989,45,1.1,44,4
+airport days without a mark,drift_check,40989,24,0.59,23,1
+airport days without a mark,model,40989,65,1.59,64,4
+airport days without a mark,old_way,40989,55,1.34,54,4
+airport days without a mark,new_way,40989,74,1.81,73,4
+all airport days,jump_rule,46522,143,3.07,117,2
+all airport days,miss_check,46522,444,9.54,323,5
+all airport days,drift_check,46522,496,10.66,348,2
+all airport days,model,46522,520,11.18,374,5
+all airport days,old_way,46522,568,12.21,398,5
+all airport days,new_way,46522,622,13.37,433,5
