@@ -90,7 +90,9 @@ I picked the 3,000 ft on the practice days. The 3 planes are the same number as 
 
 The code for the fair test is commit `b8e6ad04dbcb7570361f64af3ba59dc4ce4526a0` from 28 December 2026. With this commit I made all results again from the data files, and no file changed. Until the fair test is done only texts change after it.
 
-The trained model isn't in git. `python model.py` makes it again. The file `data/model.joblib` that I use has the SHA-256 `365abb2bcc172312b25bc16d03d0b2829e1501b50dec6de5167a84288467f7a5`, and a second training gave the same file.
+I moved the Python files into the folder `src/` on 28 December 2026, after the test. The frozen commit `b8e6ad0` still has them in the old place, and there every command is without `src/`.
+
+The trained model isn't in git. `python src/model.py` makes it again. The file `data/model.joblib` that I use has the SHA-256 `365abb2bcc172312b25bc16d03d0b2829e1501b50dec6de5167a84288467f7a5`, and a second training gave the same file.
 
 ## Result of the fair test
 

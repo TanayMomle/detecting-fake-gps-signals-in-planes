@@ -1,6 +1,6 @@
 """Compares two files of the same day.
 
-    python compare.py data/check/2025-11-02.parquet data/2025-11-02.parquet
+    python src/compare.py data/check/2025-11-02.parquet data/2025-11-02.parquet
 """
 import sys
 
@@ -24,5 +24,5 @@ def compare(one, two):
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("Write it like this: python compare.py data/check/2025-11-02.parquet data/2025-11-02.parquet")
+        raise SystemExit("Write it like this: python src/compare.py data/check/2025-11-02.parquet data/2025-11-02.parquet")
     print("\n".join(compare(*(pd.read_parquet(path).astype({"icao": str, "type": str}) for path in sys.argv[1:]))))

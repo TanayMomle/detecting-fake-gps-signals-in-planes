@@ -1,6 +1,6 @@
 """Runs the jump rule on the 13 practice days and writes everything about the big jumps to results/.
 
-    python jump_results.py
+    python src/jump_results.py
 """
 from pathlib import Path
 
@@ -42,7 +42,7 @@ def main():
     files = sorted(Path("data").glob("*.parquet"))
     missing = set(ROUTE_DAYS) - {file.stem for file in files}
     if missing:
-        raise SystemExit(f"data/ has no file for {', '.join(sorted(missing))}. Make it with fetch.py.")
+        raise SystemExit(f"data/ has no file for {', '.join(sorted(missing))}. Make it with python src/fetch.py.")
     days, jumps, route_reports, example = [], [], [], None
     for file in files:
         reports = read_reports(file)

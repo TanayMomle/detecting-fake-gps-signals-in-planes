@@ -1,6 +1,6 @@
 """Compares the old way (three checks) with the new way (the model in place of the miss check) and decides which one stays.
 
-    python model_results.py
+    python src/model_results.py
 
 It needs data/model.joblib from model.py and results/crowded_places.csv from jump_results.py.
 """

@@ -1,8 +1,8 @@
 """Tests all checks on made fakes, on normal flights and on real fakes and writes the results to results/.
 
-    python fake_results.py
+    python src/fake_results.py
 
-It needs results/crowded_places.csv, so run jump_results.py first.
+It needs results/crowded_places.csv, so run python src/jump_results.py first.
 """
 import numpy as np
 import pandas as pd

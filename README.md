@@ -320,21 +320,21 @@ python -m venv .venv
 The flight files are too big for git. This command makes one day file from the original archive. It downloads 3 to 4 GB and deletes the download at the end.
 
 ```
-.venv\Scripts\python fetch.py 2025-11-02 data
+.venv\Scripts\python src/fetch.py 2025-11-02 data
 ```
 
 With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October in `data/more/`, these commands make the tables and the charts in `results/` again:
 
 ```
-.venv\Scripts\python coverage.py
-.venv\Scripts\python jump_results.py
-.venv\Scripts\python miss_results.py
-.venv\Scripts\python fake_results.py
-.venv\Scripts\python gps_height_results.py
-.venv\Scripts\python more_days.py
-.venv\Scripts\python model.py
-.venv\Scripts\python model_results.py
-.venv\Scripts\python judge.py
+.venv\Scripts\python src/coverage.py
+.venv\Scripts\python src/jump_results.py
+.venv\Scripts\python src/miss_results.py
+.venv\Scripts\python src/fake_results.py
+.venv\Scripts\python src/gps_height_results.py
+.venv\Scripts\python src/more_days.py
+.venv\Scripts\python src/model.py
+.venv\Scripts\python src/model_results.py
+.venv\Scripts\python src/judge.py
 ```
 
 `model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command always gives the same models.
@@ -342,20 +342,20 @@ With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October i
 The fair test takes a folder with day files and a folder for its tables. It stops when the second folder already has tables in it. This runs the rehearsal again in about 20 seconds:
 
 ```
-.venv\Scripts\python fair_test.py data/more results/rehearsal_again
+.venv\Scripts\python src/fair_test.py data/more results/rehearsal_again
 ```
 
 The tables of the closer look need the 13 days, the five days in `data/more/` and the 10 days of 2026 in a folder `fresh/`. The dates are in [DATA.md](DATA.md). `fetch.py` takes a date of 2026 too, but so far it was only run for a day in 2025. The closer look takes about 15 seconds:
 
 ```
-.venv\Scripts\python after_the_test.py
+.venv\Scripts\python src/after_the_test.py
 ```
 
 The web page needs the tables in `results/` and `towns.csv`. The first command reads the day files and makes the tables for the map in about 5 seconds, the second one writes the page:
 
 ```
-.venv\Scripts\python map_results.py
-.venv\Scripts\python make_page.py
+.venv\Scripts\python src/map_results.py
+.venv\Scripts\python src/make_page.py
 ```
 
 ## What comes next

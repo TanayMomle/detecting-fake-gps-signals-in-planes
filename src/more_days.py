@@ -1,6 +1,6 @@
 """Checks that the jump rule catches nobody on the five extra days in data/more/ and writes results/more_days.csv.
 
-    python more_days.py
+    python src/more_days.py
 """
 import pandas as pd
 

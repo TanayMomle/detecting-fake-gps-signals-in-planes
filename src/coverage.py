@@ -1,6 +1,6 @@
 """Counts planes, reports and flights for each day, airport and hour.
 
-    python coverage.py
+    python src/coverage.py
 
 It reads all day files in data/ and writes results/coverage_hours.csv and results/coverage_days.csv.
 An hour without reports is marked "no data". It says nothing about the GPS in that hour.
@@ -38,7 +38,7 @@ def count_day(reports):
 def main():
     files = sorted(Path("data").glob("*.parquet"))
     if not files:
-        raise SystemExit("No day files in data/. Make one with fetch.py.")
+        raise SystemExit("No day files in data/. Make one with python src/fetch.py.")
     hours, days = [], []
     for file in files:
         reports = read_reports(file)

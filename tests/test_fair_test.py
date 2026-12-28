@@ -109,5 +109,5 @@ def test_main_writes_the_tables(tmp_path, monkeypatch):
 def test_without_the_model(tmp_path, monkeypatch):
     (tmp_path / "2026-01-05.parquet").write_text("")
     monkeypatch.setattr(fair_test, "MODEL_FILE", tmp_path / "model.joblib")
-    with pytest.raises(SystemExit, match="python model.py"):
+    with pytest.raises(SystemExit, match="python src/model.py"):
         fair_test.main(tmp_path, tmp_path / "results")

@@ -1,6 +1,6 @@
 """Trains the model on four normal days with made fakes and sets its limit on three other days.
 
-    python model.py
+    python src/model.py
 
 The model goes to data/model.joblib, which stays out of git because this command makes the same one again.
 Its limits go to results/model_limits.csv.

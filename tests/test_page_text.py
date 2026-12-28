@@ -18,7 +18,7 @@ def text():
 
 
 def test_no_number_is_typed_by_hand():
-    tree = ast.parse(Path("page_text.py").read_text(encoding="utf-8"))
+    tree = ast.parse(Path("src/page_text.py").read_text(encoding="utf-8"))
     typed = []
     for node in ast.walk(tree):
         if isinstance(node, ast.JoinedStr):

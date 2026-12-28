@@ -1,6 +1,6 @@
 """Writes the busiest hour near Delhi to results/, ready for the map on the web page.
 
-    python map_results.py
+    python src/map_results.py
 
 It needs results/busiest_hour.csv from gps_height_results.py and results/crowded_places.csv from jump_results.py.
 The tables hold no plane ids, because everything in them ends up on a public page.
@@ -66,7 +66,7 @@ def main():
     jumped = set(jumps.icao[jumps.time_2.between(hour.start_utc, hour.end_utc)])
     caught = caught_planes(reports, hour.airport, hour.start_utc, hour.end_utc)
     if len(caught) != hour.planes_caught:
-        raise SystemExit(f"The checks catch {len(caught)} planes, busiest_hour.csv says {hour.planes_caught}. Run gps_height_results.py again.")
+        raise SystemExit(f"The checks catch {len(caught)} planes, busiest_hour.csv says {hour.planes_caught}. Run python src/gps_height_results.py again.")
 
     save("map_facts", pd.DataFrame(map_facts(drawn, wrong, caught, jumped, pd.read_csv(RESULTS / "crowded_places.csv")).items(), columns=["fact", "value"]))
     picture_table(drawn).to_csv(RESULTS / "map_pictures.csv", index=False)

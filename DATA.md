@@ -70,4 +70,4 @@ Each plane has one file, `traces/xx/trace_full_<icao>.json`. It is packed with g
 
 ## The list of towns
 
-`towns.csv` names the 343 towns with more than 5,000 people within 150 km of Delhi airport. It comes from [GeoNames](https://www.geonames.org), file `cities5000.zip`, downloaded on 27 December 2026, under the licence CC BY 4.0. `python fetch_towns.py` makes it again. I took out the entries that are only a part of a town. The project uses it to say which town is nearest to a place on the map.
+`towns.csv` names the 343 towns with more than 5,000 people within 150 km of Delhi airport. It comes from [GeoNames](https://www.geonames.org), file `cities5000.zip`, downloaded on 27 December 2026, under the licence CC BY 4.0. `python src/fetch_towns.py` makes it again. I took out the entries that are only a part of a town. The project uses it to say which town is nearest to a place on the map.

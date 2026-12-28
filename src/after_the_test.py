@@ -1,6 +1,6 @@
 """Looks closer at the closed days after the fair test was done. It changes no result of the test.
 
-Run it with: python after_the_test.py. It needs the closed days in fresh/ and the tables in results/fair_test/.
+Run it with: python src/after_the_test.py. It needs the closed days in fresh/ and the tables in results/fair_test/.
 """
 from pathlib import Path
 

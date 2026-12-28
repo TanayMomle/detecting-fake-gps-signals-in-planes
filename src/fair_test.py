@@ -1,6 +1,6 @@
 """The fair test: runs both ways one time on days that nobody has searched before. The rules are in pass_marks.md.
 
-    python fair_test.py FOLDER_WITH_DAY_FILES FOLDER_FOR_RESULTS
+    python src/fair_test.py FOLDER_WITH_DAY_FILES FOLDER_FOR_RESULTS
 
 It needs data/model.joblib from model.py and results/model_marks.csv from model_results.py.
 """
@@ -70,7 +70,7 @@ def main(days_folder, results_folder):
     if not files:
         raise SystemExit(f"No day files in {days_folder}. Give the folder that holds files like 2025-10-22.parquet.")
     if not Path(MODEL_FILE).exists():
-        raise SystemExit(f"{MODEL_FILE} is not there. Make it with python model.py.")
+        raise SystemExit(f"{MODEL_FILE} is not there. Make it with python src/model.py.")
     practice = dict(list(pd.read_csv(RESULTS / "model_marks.csv").groupby("way")))
     tables = run({file.stem: read_reports(file) for file in files}, joblib.load(MODEL_FILE), practice)
     # everything is written at the end, so a crash leaves no half result behind
@@ -81,5 +81,5 @@ def main(days_folder, results_folder):
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("Write it like this: python fair_test.py data/more results/rehearsal")
+        raise SystemExit("Write it like this: python src/fair_test.py data/more results/rehearsal")
     main(*sys.argv[1:])

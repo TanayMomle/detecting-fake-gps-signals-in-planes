@@ -1,6 +1,6 @@
 """Makes the web page docs/index.html from the files in results/.
 
-    python make_page.py
+    python src/make_page.py
 """
 from pathlib import Path
 

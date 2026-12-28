@@ -1,6 +1,6 @@
 """The judge for mark 4: counts the planes whose GPS height went wrong near an airport. The checks never use this height.
 
-    python judge.py
+    python src/judge.py
 
 It tries the judge on the 18 days we know and writes results/judge.csv.
 """

@@ -1,6 +1,6 @@
 """Makes one day file from the original archive of adsb.lol.
 
-    python fetch.py 2025-11-02 data/check
+    python src/fetch.py 2025-11-02 data/check
 
 It downloads 3 to 4 GB into the folder and deletes them at the end. If it stops, run it again and it continues.
 """
@@ -139,5 +139,5 @@ def fetch(date, folder):
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        raise SystemExit("Write it like this: python fetch.py 2025-11-02 data/check")
+        raise SystemExit("Write it like this: python src/fetch.py 2025-11-02 data/check")
     fetch(*sys.argv[1:])

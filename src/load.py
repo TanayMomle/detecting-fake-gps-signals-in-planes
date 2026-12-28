@@ -19,7 +19,7 @@ def read_reports(path):
     """all reports of one UTC day in real units"""
     path = Path(path)
     if not path.exists():
-        raise SystemExit(f"{path} is not there. Put the day file there or make it with fetch.py.")
+        raise SystemExit(f"{path} is not there. Put the day file there or make it with python src/fetch.py.")
     reports = pd.read_parquet(path).astype({"icao": str, "type": str})
     for column, divider in DIVIDE_BY.items():
         reports[column] = reports[column] / divider

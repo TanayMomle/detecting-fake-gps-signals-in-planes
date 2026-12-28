@@ -1,8 +1,8 @@
 """Runs the miss check on the practice days and writes everything about the small fakes to results/.
 
-    python miss_results.py
+    python src/miss_results.py
 
-It needs results/crowded_places.csv, so run jump_results.py first.
+It needs results/crowded_places.csv, so run python src/jump_results.py first.
 """
 from pathlib import Path
 

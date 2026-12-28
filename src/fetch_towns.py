@@ -1,6 +1,6 @@
 """Makes towns.csv: the towns with more than 5,000 people within 150 km of Delhi airport.
 
-    python fetch_towns.py
+    python src/fetch_towns.py
 
 The names and places come from GeoNames (geonames.org), licence CC BY 4.0. The download has 6 MB.
 """

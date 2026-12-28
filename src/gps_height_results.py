@@ -1,8 +1,8 @@
 """Checks the official method with the GPS height on all 13 practice days and writes the results to results/.
 
-    python gps_height_results.py
+    python src/gps_height_results.py
 
-It needs results/crowded_places.csv, so run jump_results.py first.
+It needs results/crowded_places.csv, so run python src/jump_results.py first.
 """
 import pandas as pd
 

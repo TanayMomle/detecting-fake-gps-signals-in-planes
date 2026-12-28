@@ -1,6 +1,6 @@
 """Makes docs/map.png, the picture of the map at the top of the README.
 
-    python map_picture.py
+    python src/map_picture.py
 
 It draws one moment of the moving map with the code and the table of the web page. The browser Edge takes the picture without opening a window.
 """
@@ -33,7 +33,7 @@ def one_moment(table, towns, moment):
 
 def main():
     if not BROWSER.exists():
-        raise SystemExit(f"Edge isn't at {BROWSER}. Write the path of your Edge or Chrome into BROWSER in map_picture.py.")
+        raise SystemExit(f"Edge isn't at {BROWSER}. Write the path of your Edge or Chrome into BROWSER in src/map_picture.py.")
     chart = one_moment(pd.read_csv("results/map_pictures.csv"), pd.read_csv("towns.csv"), MOMENT)
     with tempfile.TemporaryDirectory() as folder:
         page = Path(folder) / "map.html"

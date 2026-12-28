@@ -21,7 +21,7 @@ def numbers_in(finished, name):
 
 
 def test_the_saved_page_is_up_to_date(finished):
-    # when this fails, a table or the code has changed after the page was made: run python make_page.py
+    # when this fails, a table or the code has changed after the page was made: run python src/make_page.py
     assert PAGE.read_text(encoding="utf-8") == finished
 
 
