@@ -91,7 +91,7 @@ You can also make a day yourself from the original archive, with a download of 3
 .venv\Scripts\python src/make_page.py
 ```
 
-`model.py` prints nothing for more than a minute. At the end `git status` shows no changed file, because the same numbers come out. All steps took about 9 minutes on my laptop.
+`model.py` prints nothing for about a minute. At the end `git status` shows no changed file, because the same numbers come out. All steps took 6 to 9 minutes on my laptop.
 
 The fair test can be [repeated](how-it-works.md#repeat-the-fair-test) too.
 
