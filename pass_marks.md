@@ -88,9 +88,9 @@ I picked the 3,000 ft on the practice days. The 3 planes are the same number as 
 
 ## The frozen code
 
-The code for the fair test is commit `b8e6ad04dbcb7570361f64af3ba59dc4ce4526a0` from 28 December 2026. With this commit I made all results again from the data files, and no file changed. Until the fair test is done only texts change after it.
+The code for the fair test is commit `b8e6ad04dbcb7570361f64af3ba59dc4ce4526a0` from 28 December 2026. With this commit all results were made again from the data files, and no file changed. Until the fair test is done only texts change after it.
 
-I moved the Python files into the folder `src/` on 28 December 2026, after the test. The frozen commit `b8e6ad0` still has them in the old place, and there every command is without `src/`.
+The Python files were moved into the folder `src/` on 28 December 2026, after the test. The frozen commit `b8e6ad0` still has them in the old place, and there every command is without `src/`.
 
 The trained model isn't in git. `python src/model.py` makes it again. The file `data/model.joblib` that I use has the SHA-256 `365abb2bcc172312b25bc16d03d0b2829e1501b50dec6de5167a84288467f7a5`, and a second training gave the same file.
 
@@ -98,7 +98,7 @@ Note from the test of the README on 28 December 2026: in a new clone the first t
 
 ## Result of the fair test
 
-I opened the 10 closed days on 28 December 2026. Before that I checked that the code was the same as in the frozen commit, that both fingerprints were right and that all 175 tests passed. The program ran one time and didn't crash. The tables are in `results/fair_test/`, and I pushed them (commit `f4dbae2`) before I looked at any detail.
+The 10 closed days were opened on 28 December 2026. Before that the code was compared with the frozen commit and was the same, both fingerprints were right and all 175 tests passed. The program ran one time and didn't crash. The tables are in `results/fair_test/`, and they were pushed (commit `f4dbae2`) before any detail was looked at.
 
 The official result, from the old way:
 
@@ -167,7 +167,7 @@ What a next version needs:
 - A way to deal with turns and waiting circles during a gap. They were behind the wrong mark at Mumbai in the rehearsal.
 - New closed days. These 10 are known now and can't be a fair test again.
 
-I built none of this and tried no other limit on these days.
+None of this is built, and no other limit was tried on these days.
 
 ## Why these numbers
 
@@ -194,12 +194,14 @@ They come from a first trial on the practice days, done before this project. The
 
 The 10 fresh days were drawn at random from all 2026 days up to 30 November. I had not looked at them before the fair test, apart from the number of rows and planes.
 
-I corrected the sentence above on 28 December 2026, after the test. It had said that nobody had searched these days for fake signals, and I can't know that. No rule and no number changed. The first line of `fair_test.py` still says it, because that file is part of the frozen code.
+The sentence above was corrected on 28 December 2026, after the test. It had said that nobody had searched these days for fake signals, and I can't know that. No rule and no number changed. The first line of `fair_test.py` still says it, because that file is part of the frozen code.
 
-On 28 December 2026 I also ran the rehearsal of the fair test on 22 to 26 October 2025. The old way missed mark 4 there (29 of 30 airport days, `results/rehearsal/marks.csv`). A small trial outside this repo had run the three checks on these five days before and had shown the same mistake. No limit, no rule and no mark was changed after it.
+On 28 December 2026 the rehearsal of the fair test ran on 22 to 26 October 2025. The old way missed mark 4 there (29 of 30 airport days, `results/rehearsal/marks.csv`). A small trial outside this repo had run the three checks on these five days before and had shown the same mistake. No limit, no rule and no mark was changed after it.
 
 The practice days were seen before the marks were set, so passing on them proves less than passing on the fresh days.
 
 ## Data
 
 The flights come from the open daily archives of [adsb.lol](https://github.com/adsblol), under the Open Database License 1.0.
+
+Also on 28 December 2026, after the test, six sentences in this file got new words. They had said "I" where a program did the work. No rule and no number changed.
