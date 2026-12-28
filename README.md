@@ -48,29 +48,34 @@ A trained model learns its own rule from examples. I tried one in place of the m
 
 ## How to run it
 
-You need Windows and Python 3.14. Open PowerShell in the main folder.
+You need Windows, Python 3.14 and git. The commands are for PowerShell. The tests also run on Linux.
 
-1. Install the packages and run the tests. No flight files are needed.
+1. Get the code, install the packages and run the tests.
 
 ```
+git clone https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes.git
+cd detecting-fake-gps-signals-in-planes
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m pytest
 ```
 
-2. Make the web page `docs/index.html` from the tables in `results/`.
+2. Get the flight files, which are too big for git. They are in the release [Flight files](https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/tag/flight-files), 183 MB together.
 
 ```
-.venv\Scripts\python src/make_page.py
+curl.exe -LO https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/download/flight-files/days-2025.zip
+curl.exe -LO https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/download/flight-files/fresh-days.zip
+Expand-Archive days-2025.zip .
+Expand-Archive fresh-days.zip fresh
 ```
 
-3. Get the flight files, which are too big for git. This makes one day and downloads 3 to 4 GB for it. [DATA.md](DATA.md) lists the days and folders.
+You can also make a day yourself from the original archive. That downloads 3 to 4 GB for one day, and nothing below needs it.
 
 ```
-.venv\Scripts\python src/fetch.py 2025-11-02 data
+.venv\Scripts\python src/fetch.py 2025-11-02 data/check
 ```
 
-4. Make the tables again, in this order.
+3. Make the tables again, in this order, and then the web page `docs/index.html`.
 
 ```
 .venv\Scripts\python src/coverage.py
@@ -83,9 +88,10 @@ python -m venv .venv
 .venv\Scripts\python src/model_results.py
 .venv\Scripts\python src/judge.py
 .venv\Scripts\python src/map_results.py
+.venv\Scripts\python src/make_page.py
 ```
 
-The fair test has its own commands in [how-it-works.md](how-it-works.md#how-to-run-every-part).
+[how-it-works.md](how-it-works.md#repeat-the-fair-test) says how to repeat the fair test.
 
 ## Which file does what
 

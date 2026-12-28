@@ -303,53 +303,19 @@ The map can also be too careful. In the picture in the README, which shows 17:52
 
 ## How to run every part
 
-You need Python 3.14. The commands are for PowerShell on Windows, and all of them run from the main folder of the repo.
+The [README](README.md#how-to-run-it) has the first steps: get the code, install the packages, unpack the flight files, make the tables and the page. All commands run from the main folder of the repo, in PowerShell on Windows.
 
-```
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m pytest
-```
+What each step needs:
 
-The flight files are too big for git. This command makes one day file from the original archive. It downloads 3 to 4 GB and deletes the download at the end.
+- `jump_results.py` has to run before `miss_results.py`, `fake_results.py`, `gps_height_results.py` and `model_results.py`, because they read its table of crowded places.
+- `model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command gives the same models. It needs about 3 GB of free memory, and so does `model_results.py`.
+- `map_results.py` reads the day files and makes the tables for the map in about 5 seconds. `make_page.py` needs only the tables in `results/` and `towns.csv`.
+- `fetch.py` makes one day file from the original archive. It deletes the download of 3 to 4 GB at the end. It takes a date of 2026 too, but so far it was only run for a day in 2025.
 
-```
-.venv\Scripts\python src/fetch.py 2025-11-02 data
-```
-
-With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October in `data/more/`, these commands make the tables and the charts in `results/` again:
-
-```
-.venv\Scripts\python src/coverage.py
-.venv\Scripts\python src/jump_results.py
-.venv\Scripts\python src/miss_results.py
-.venv\Scripts\python src/fake_results.py
-.venv\Scripts\python src/gps_height_results.py
-.venv\Scripts\python src/more_days.py
-.venv\Scripts\python src/model.py
-.venv\Scripts\python src/model_results.py
-.venv\Scripts\python src/judge.py
-```
-
-`model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command always gives the same models.
-
-The fair test takes a folder with day files and a folder for its tables. It stops when the second folder already has tables in it. This runs the rehearsal again in about 20 seconds:
-
-```
-.venv\Scripts\python src/fair_test.py data/more results/rehearsal_again
-```
-
-The tables of the closer look need the 13 days, the five days in `data/more/` and the 10 days of 2026 in a folder `fresh/`. The dates are in [DATA.md](DATA.md). `fetch.py` takes a date of 2026 too, but so far it was only run for a day in 2025. The closer look takes about 15 seconds:
+The closer look after the fair test needs all 28 day files, the 10 days of 2026 in the folder `fresh/`. It takes about 15 seconds:
 
 ```
 .venv\Scripts\python src/after_the_test.py
-```
-
-The web page needs the tables in `results/` and `towns.csv`. The first command reads the day files and makes the tables for the map in about 5 seconds, the second one writes the page:
-
-```
-.venv\Scripts\python src/map_results.py
-.venv\Scripts\python src/make_page.py
 ```
 
 The picture of the map in the README is made with the browser Edge:
@@ -357,6 +323,33 @@ The picture of the map in the README is made with the browser Edge:
 ```
 .venv\Scripts\python src/map_picture.py
 ```
+
+The rehearsal of the fair test takes about 20 seconds. The first folder has the day files, the second one gets the tables:
+
+```
+.venv\Scripts\python src/fair_test.py data/more data/rehearsal_again
+git diff --no-index --stat results/rehearsal data/rehearsal_again
+```
+
+## Repeat the fair test
+
+Everybody can run the fair test again and look if the same tables come out. This repeats the one run, with the same days and the same code. It is no second test, because the 10 days are known now.
+
+You need `data/model.joblib` from `model.py` and the 10 day files in `fresh/`. This command takes about half a minute:
+
+```
+.venv\Scripts\python src/fair_test.py fresh data/fair_test_again
+```
+
+The tables go into a folder outside `results/`. With `results/fair_test` as the second folder the program stops, so nobody can write over the result by mistake. I chose a folder in `data/`, because git ignores everything in there.
+
+Then compare the 8 new tables with the ones in the repo:
+
+```
+git diff --no-index --stat results/fair_test data/fair_test_again
+```
+
+When this prints nothing, all 8 tables are the same. Otherwise it names the files that differ.
 
 ## Every file in src/
 
