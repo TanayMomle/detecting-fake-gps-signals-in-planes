@@ -14,7 +14,7 @@ The tables in `results/` and `alarm_causes.csv` are made from the flight files a
 
 ## Where to get them
 
-Both files are in the release [Flight files](https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/tag/flight-files). SHA-256 is a fingerprint that shows if a file arrived unchanged.
+Both files are in the release [Flight files](https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/tag/flight-files). SHA-256 is a fingerprint that shows if a file arrived unchanged. In PowerShell `Get-FileHash days-2025.zip` prints it.
 
 | File | Unpack it into | Size | SHA-256 |
 |---|---|---|---|
