@@ -1,8 +1,8 @@
 # Detecting fake GPS signals in planes
 
-Someone on the ground can send out a false GPS signal, and planes nearby then believe they are somewhere else. This project looks for such planes in open flight data. Every few seconds a plane sends its position, height, speed and direction. Volunteers receive these messages and publish them.
+Someone on the ground can send out a false GPS signal, and planes nearby then believe they are somewhere else. This project finds such planes in open flight data. Planes send their position, height, speed and direction every few seconds, and volunteers publish these messages.
 
-The web page of the project has a map that replays one hour near Delhi: https://tanaymomle.github.io/detecting-fake-gps-signals-in-planes/
+The web page has a map that replays one hour near Delhi: https://tanaymomle.github.io/detecting-fake-gps-signals-in-planes/
 
 <a href="https://tanaymomle.github.io/detecting-fake-gps-signals-in-planes/"><img src="docs/map.png" width="480" alt="Map of the area around Delhi airport. Dotted lines run from four places near the airport to one magenta diamond near Meerut"></a>
 
@@ -10,7 +10,7 @@ This is 2 November 2025 at 17:52:08 in India. Four planes claim to be at nearly 
 
 ## Result of the fair test
 
-I fixed the method and the pass marks first and then tested them on 10 days from 2026 that I had not looked at before. The test ran one time, on 28 December 2026, with 46,522 flights near six Indian airports. One of the marks failed.
+I fixed the method and the [pass marks](pass_marks.md) first. Then the test ran one time on 10 days from 2026 that I had not looked at before, the closed days. They have 46,522 flights near six Indian airports.
 
 | Pass mark | Practice days | Closed days | |
 |---|---|---|---|
@@ -20,296 +20,37 @@ I fixed the method and the pass marks first and then tested them on 10 days from
 | 4. airport days marked as they should be: all | 78 of 78 | 51 of 60 | failed |
 | 5. the closed days are used once | | one run | passed |
 
-The jumps and drifts are fakes that I put into copies of normal flights. An airport is marked for a day when 3 or more planes near it get an alarm within one hour. On the closed days the GPS height of the planes says which airports had fake signals, and it says none. My method marked 9 airport days, 6 of them at Hyderabad.
+The jumps and drifts are fakes that I put into copies of normal flights. An airport is marked for a day when 3 or more planes near it get an alarm within one hour.
 
-Mark 3 leaves out the flights of marked airport days. With all flights it is 12.21 wrong alarms in 1,000, far more than the mark allows.
+Mark 4 failed because many reports came in 30 to 45 seconds late, mostly near Hyderabad. The planes seemed to stand still and then jump ahead, and my checks took that for a wrong position. Mark 3 leaves out the flights of marked airport days. With all flights it is 12.21 wrong alarms in 1,000, far more than the mark allows.
 
-I looked for the cause after the test, and this changes no result. Many reports near Hyderabad came in about 30 to 45 seconds late, so the planes seemed to stand still and then to jump ahead. My checks take that for a wrong position. A next version has to tell the two apart, and it needs new closed days for its own test. All numbers are in [pass_marks.md](pass_marks.md).
+## How the method works
 
-## What the project does
+Three checks compare each plane with its own reports from shortly before:
 
-The first case is Delhi. In early November 2025 crews [reported wrong GPS data](https://ops.group/blog/delhi-gps-interference-new-pilot-reporting-procedure/) near the airport for about a week.
+- The jump rule catches a plane that moves more than 20 km in less than 15 minutes and would need more than 1,300 km/h for it.
+- The miss check works out from speed and direction where the plane should be. More than 1.37 km away from there after 10 seconds gives an alarm.
+- The drift check adds up these misses for 2 minutes and allows 5.63 km.
 
-### The rule for big jumps
+A plane also sends a height from GPS. The checks never use it, so it is a second opinion. Near Delhi 290 planes had a wrong GPS height from 30 October to 5 November 2025, and the checks caught 183 of them.
 
-It takes two reports in a row from the same plane and catches the plane when it moved more than 20 km in less than 15 minutes and would need more than 1,300 km/h for that.
+## The trained model
 
-I ran it on 13 days (27 October to 8 November 2025) within 150 km of Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata and Chennai. These are the different planes it caught near Delhi:
+A trained model learns its own rule from examples. I tried one in place of the miss check. On the closed days it caught 58.8 of 100 jumps of 1 km, the three checks 25.9. I don't use it, because on the practice days it marked Mumbai once by mistake, and my rule from before the training asks for every mark.
 
-| Day | Planes caught |
-|---|---|
-| 27, 28 and 29 October | 0 |
-| 30 October | 16 |
-| 31 October | 15 |
-| 1 November | 18 |
-| 2 November | 52 |
-| 3 November | 41 |
-| 4 November | 39 |
-| 5 November | 22 |
-| 6, 7 and 8 November | 0 |
+## What it can't do
 
-- Together these are 160 different planes. At the other five airports the rule caught one plane in 13 days, because of a single broken report.
-- 131 of them claimed a position in the same area, 78 km from Delhi airport and 11 km from the middle of Meerut. On 27, 28 and 29 October no plane flew within 5 km of the middle of that area.
-- Planes at very different heights claimed the same speed there at the same moment. So the speed came from the fake signal too.
-
-The rule can't see a jump of 20 km or less.
-
-### The miss check
-
-It looks for smaller fakes. From the speed and direction that a plane sends I work out where it should be at the next report. The distance to the place where it claims to be is the miss. On a normal day the middle value is 13 metres for gaps up to 5 seconds. A miss of more than 1.37 km after 10 seconds gives an alarm.
-
-- I chose the limit on 28 October. On four other days without big jumps (29 October, 6, 7 and 8 November) 11 of 18,542 flights got a wrong alarm. That is 0.59 in 1,000.
-- On 29 October at 08:50 Indian time 28 planes near Delhi, Mumbai and Hyderabad looked wrong together. Reports from these cities had almost stopped for 12 seconds. Then 48 came in within one second and got a time stamp that was up to 14 seconds late. The check now ignores a miss that a wrong time stamp can explain.
-
-### The drift check
-
-In a slow drift each miss is small, but all of them point the same way. A normal plane misses a little in all directions. So the drift check adds up the misses of the last 2 minutes and gives an alarm when the sum is longer than 5.63 km. I set this limit on 28 October too.
-
-### Test on made fakes
-
-I put fakes into copies of normal flights from the four quiet days, 1,500 for each kind and each size. A fake takes 1 to 7 minutes and moves only the claimed position. In a jump the position moves at once, in a drift it moves away little by little.
-
-![How many of 100 made fakes each check catches, for jumps and for drifts from 0.5 to 80 km](results/made_fakes.png)
-
-At the end of a fake the position is true again at once. This way back is a jump that the checks can see, for a drift as well. So the table has a second number for each kind, which counts only the alarms before the way back. All numbers are for the three checks together, caught of 100.
-
-| Size in km | Jumps | Jumps before the way back | Drifts | Drifts before the way back |
-|---|---|---|---|---|
-| 0.5 | 2.4 | 1.0 | 1.0 | 0.0 |
-| 1 | 32.0 | 21.1 | 15.7 | 0.1 |
-| 2 | 66.0 | 51.7 | 43.9 | 0.0 |
-| 3 | 86.5 | 73.3 | 70.0 | 0.1 |
-| 5 | 93.9 | 83.9 | 78.2 | 0.1 |
-| 8 | 97.6 | 89.6 | 86.1 | 33.2 |
-| 12 | 97.7 | 89.2 | 90.4 | 55.7 |
-| 20 | 99.3 | 92.4 | 97.9 | 94.9 |
-| 40 | 99.9 | 96.0 | 99.7 | 99.3 |
-| 80 | 99.9 | 97.2 | 99.9 | 99.9 |
-
-The three checks still miss most jumps of 1 km and less. While a drift is still going on they miss nearly all up to 5 km, two of three with 8 km and nearly half with 12 km.
-
-### Wrong alarms and pass marks
-
-On the four quiet days the jump rule gives 0 wrong alarms, the miss check 11 and the drift check 8. Together 16 of 18,542 flights get one, which is 0.86 in 1,000.
-
-| Pass mark | Result | State |
-|---|---|---|
-| jumps from 5 km: at least 90 of 100 caught | 93.9 | reached on the practice days |
-| drifts from 20 km: at least 90 of 100 caught | 97.9 | reached on the practice days |
-| at most 2 wrong alarms in 1,000 normal flights | 0.86 | reached on the practice days |
-| 3 or more planes within one hour on the 7 Delhi days, and nowhere else on the 13 days and 6 airports | 78 of 78 right | reached on the practice days |
-
-Without the way back the jumps of 5 km would be at 83.9 and the drifts of 20 km at 94.9. I chose the limits on practice days, so only the closed days could prove a mark.
-
-### Test on real fakes
-
-On the 7 days with jumps, planes claimed 144 times to be within 5 km of the biggest wrong place (one plane on one day counts once). On the other 6 days no plane was there.
-
-| Check | Caught of 144 |
-|---|---|
-| rule for big jumps | 90 |
-| miss check | 81 |
-| drift check | 29 |
-| all together | 103 |
-
-The drift check adds nobody here. It doesn't judge a plane that was silent for more than 60 seconds, and 122 of the 144 were, right before they showed up near the wrong place. In the made fakes that happens in about 8 of 100. So real fakes are harder to catch than made ones.
-
-All checks are blind when a plane is silent for more than 15 minutes before it shows up at the wrong place. The miss check also ignores a fake that moves a plane forward or back on its own path by up to 30 seconds of flight. That is 6.9 km at 450 knots.
-
-### A second opinion from the GPS height
-
-A plane sends two heights. One comes from the air pressure, the other from GPS. A fake signal can only change the second one, and the three checks use neither. So the two heights can tell me if a caught plane was really fooled.
-
-On the six quiet days the GPS height lies between 475 ft below and 2,500 ft above the pressure height in 998 of 1,000 reports. I call it wrong when it is 3,000 ft or more below. I picked this limit on the practice days. Of 3.9 million reports on the quiet days 106 are so low, from 3 planes, and none lies between 1,800 and 3,150 ft below. A higher limit doesn't work, because [the scale for this difference](https://mode-s.org/1090mhz/content/ads-b/5-airborne-velocity.html) ends at 3,150 ft.
-
-![Planes near Delhi on 13 days, caught by the three checks and with a wrong GPS height](results/two_opinions.png)
-
-Both numbers go up on the same seven days and at the same airport. A plane counts once a day. It is caught when one of its flights gets an alarm, so pieces with fewer than 30 reports or under 5 minutes don't count here. In the first table on this page they do.
-
-| | Planes | Caught by the three checks | Wrong GPS height |
-|---|---|---|---|
-| Delhi, 30 October to 5 November | 4,150 | 249 | 290 |
-| the other five airports on these days | 13,820 | 31 | 1 |
-| all six airports on the six quiet days | 15,603 | 23 | 3 |
-
-Plane by plane near Delhi on the seven days:
-
-| | Wrong GPS height | No wrong GPS height |
-|---|---|---|
-| caught | 183 | 66 |
-| not caught | 107 | 3,794 |
-
-So the checks catch 183 of the 290 planes with a wrong GPS height, which is 63 of 100. For the other 66 caught planes the height proves nothing. 30 of them claimed to be within 25 km of one of the two wrong places far from the airport (78 and 79 km away). Of the 3,794 planes without any sign only 173 did.
-
-What I know about the 107 planes that the checks missed:
-
-- 61 had the wrong height right when they showed up. For 6 it was the first report of the day, and 55 had been silent for more than 15 minutes.
-- 75 claimed to be within 25 km of one of the two far wrong places. With the third wrong place, in the city of Delhi, it is 100. But planes that land in Delhi normally come that close to it, so the 100 says little.
-- 58 had the wrong height only in a piece that is too short to be a flight.
-
-The checks compare a plane with its own reports from shortly before. A plane that first shows up in the wrong place has none. While it stays there, its position, speed and direction all come from the fake signal and fit each other. Only the pressure height is still true.
-
-An idea for later is to use the GPS height as a fourth check. I haven't built it, because then it could no longer test the other three.
-
-### What happened on 7 November
-
-Hundreds of flights at Delhi airport were late that day, [more than 800](https://www.businesstoday.in/india/story/over-800-flights-delayed-at-delhi-airport-as-atc-system-glitch-cripples-operations-501329-2025-11-08) according to Business Today. My data shows no sign of fake GPS behind it. Of 616 planes near Delhi on that date in India none was caught and none had a wrong GPS height.
-
-The government gives another reason. The system that passes flight plans to the air traffic controllers had a fault from [6 November](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187630), and staff had to work through the plans by hand. It ran normally again on the [afternoon of 8 November](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2187933). That release speaks of delays and of cancellations of 46 flights. Neither release mentions GPS.
-
-Two planes did have a wrong GPS height near Delhi in the night after, on 8 November at 01:55 and at 02:28. The data file of 7 November runs until 05:30 the next morning in India, so they count for that day. By the official blocks of plane ids (table 9-1 in [Annex 10 of the ICAO](https://antena.fe.uni-lj.si/literatura/Razno/Avionika/modes/annex10-vol3.pdf), the UN agency for flying) the first one is registered in Iran and the second one in Russia. Both had the wrong height in every report, from the first one on. My guess is that they got a fake signal somewhere on the way. My data starts 150 km from the airport, so it can't show that.
-
-On 1 December 2025 the aviation minister [told parliament](https://www.newsonair.gov.in/civil-aviation-minister-informs-rajya-sabha-of-gps-spoofing-near-igi-airport-dgca-issues-sop) that some flights had reported fake GPS signals near Delhi airport while they used GPS to land on runway 10. The report names no dates, so it doesn't confirm my seven days one by one.
-
-### The 16 wrong alarms, one by one
-
-I read the lines around each of the 16 wrong alarms on the four quiet days:
-
-| Cause | Alarms |
-|---|---|
-| turns and waiting circles that the plane really flew, with 21 to 335 seconds between two reports | 8 |
-| wrong speed or direction in one to three reports, on a normal path | 6 |
-| late time stamp, more than the 30 seconds that the miss check allows | 2 |
-| one broken report | 0 |
-| unknown | 0 |
-
-15 of the 16 planes had a normal GPS height, and one sent none. Each alarm has its own line in [alarm_causes.csv](alarm_causes.csv).
-
-### A trained model, tried and not used
-
-A trained model is a program that learns its own rule from examples. I wanted to know if it finds more small fakes than the miss check. Before the first training I wrote into [pass_marks.md](pass_marks.md) when it may take the place of the miss check. I had seen a first trial of a model by then, and the file says so.
-
-The model gets 11 numbers for each two reports in a row, for example the gap, the miss, the speed the plane would need and the sum of the misses of 2 minutes. It learned on four normal days (22, 23, 24 and 27 October 2025), where half of the flights got a made fake. It is the `HistGradientBoostingClassifier` of scikit-learn: 250 small decision trees, and each one corrects mistakes of the ones before. I train five of them with different random numbers and use the average of their answers. The limit comes from three other normal days (25, 26 and 28 October), where 6 of 13,502 flights get an alarm.
-
-The old way is the three checks. In the new way the model takes the place of the miss check. Both ran on the same made fakes (caught of 100):
-
-| Size in km | Jumps, old way | Jumps, new way | Drifts, old way | Drifts, new way |
-|---|---|---|---|---|
-| 0.5 | 2.4 | 11.8 | 1.0 | 3.5 |
-| 1 | 32.0 | 58.9 | 15.7 | 31.7 |
-| 2 | 66.0 | 81.9 | 43.9 | 57.1 |
-| 3 | 86.5 | 88.1 | 70.0 | 69.5 |
-| 5 | 93.9 | 94.3 | 78.2 | 80.9 |
-| 8 | 97.6 | 98.6 | 86.1 | 90.3 |
-| 12 | 97.7 | 98.9 | 90.4 | 94.5 |
-| 20 | 99.3 | 99.8 | 97.9 | 99.2 |
-
-| | Old way | New way |
-|---|---|---|
-| flights with a wrong alarm, of 18,542 | 16 (0.86 in 1,000) | 24 (1.29 in 1,000) |
-| real planes caught, of 144 | 103 | 108 |
-| airport days marked as they should be, of 78 | 78 | 77 |
-
-The new way finds many more fakes of 1 and 2 km. But on 27 October three planes near Mumbai get an alarm within 57 minutes, two from the model and one from the drift check. That marks an airport day that may not be marked. My rule asks for every mark, so the old way stays.
-
-The first run said the opposite. After more than 2 minutes of silence the code gave the model a 0 for the sum of the misses, and it should have been empty. With this mistake all conditions were met, and the model would have taken the place of the miss check. I decided that the corrected code counts, because it does what I had asked for before any result. The numbers of the first run are in [results/first_run](results/first_run).
-
-So the decision hangs on very little. The two answers near Mumbai are 0.935 and 0.934 with a limit of 0.919. In the first run they were 0.928 and 0.929 with a limit of 0.938.
-
-- Each of the five models alone gives between 9 and 18 wrong alarms. The average of all five gives 18, as many as the worst single one.
-- The miss is by far the most useful of the 11 numbers. When I mix it up between the reports, 838 of 882 caught jumps of 1 km are lost. Miss per second costs 630 and the sum of the misses 249. Each of the other eight costs at most 75.
-- The model only learned from fakes that move the position. Near Delhi the fake signals changed the claimed speed too, and there it is less sure. One plane had a miss of 4.08 km after 6 seconds while its speed fell from 1,139 to 97 knots. The miss check gives an alarm for that. The model says 0.88, which is under its limit.
-
-### A judge for the closed days
-
-For the 10 closed days I didn't know which airports had fake signals. So the fair test needs a judge, and the judge is the GPS height. A plane went wrong when its GPS height was normal and then, at most 15 minutes later, 3,000 ft or more below the pressure height. Three such planes near one airport make a real event for that day. A plane that arrives with a wrong height doesn't count, because the fake signal reached it somewhere else.
-
-I tried the judge on the 18 days I know, which are 108 airport days. It names the seven Delhi days and nothing else:
-
-| Airport day | Planes that went wrong |
-|---|---|
-| Delhi, 30 October | 7 |
-| Delhi, 31 October | 13 |
-| Delhi, 1 November | 20 |
-| Delhi, 2 November | 62 |
-| Delhi, 3 November | 37 |
-| Delhi, 4 November | 38 |
-| Delhi, 5 November | 22 |
-| Mumbai, 23 October | 2 |
-| Mumbai, 27 October | 1 |
-
-The judge has a weak spot. Each of the three planes at Mumbai sent one single broken GPS height between normal ones. A third broken report on 23 October would have made a real event out of nothing. I wrote the rule before I saw this, so it stays as it is.
-
-### The rehearsal of the fair test
-
-`fair_test.py` does the whole fair test in one go. I first ran it on 22 to 26 October 2025, as if these five days were closed. A small trial outside this repo had already shown me the wrong alarms and the mistake at Mumbai described below. The old way is the official method.
-
-| Pass mark | Old way, practice days | Old way, rehearsal | New way, rehearsal |
-|---|---|---|---|
-| jumps from 5 km: at least 90 of 100 caught | 93.9 | 94.3 | 95.0 |
-| drifts from 20 km: at least 90 of 100 caught | 97.9 | 97.9 | 99.3 |
-| at most 2 wrong alarms in 1,000 normal flights | 0.86 | 1.26 | 1.32 |
-| airport days marked as the judge says | 78 of 78 | 29 of 30 | 29 of 30 |
-
-The old way misses the last mark. It marks Mumbai on 24 October, and the judge sees no plane going wrong there. Three planes got an alarm within one hour. Two of them flew waiting circles and sent nothing for 4 and 7 minutes. The third one turned between two reports that were 50 seconds apart.
-
-The 1.26 leaves out Mumbai on 24 October, because the rule leaves out every marked airport day. With all airport days 32 of 21,113 flights get a wrong alarm, which is 1.52 in 1,000. On the four quiet days it was 0.86. So the method does worse on these normal days. The plane of one of the 32 flights also had a wrong GPS height, so that alarm may be right.
-
-A wrongly marked Mumbai is the same kind of mistake that kept the model out. The decision about the model stays, because its rule was about the 13 practice days. In the rehearsal the new way makes this mistake too, on 25 October.
-
-The numbers of the new way are too good here. The model was trained on 22, 23 and 24 October, and its limit comes from 25, 26 and 28 October.
-
-### The model on the closed days
-
-The model ran next to the three checks in the fair test, as a comparison:
-
-| On the closed days | Old way (official) | New way |
-|---|---|---|
-| jumps of 1 km caught, of 100 | 25.9 | 58.8 |
-| jumps of 2 km caught, of 100 | 63.9 | 80.1 |
-| jumps of 5 km caught, of 100 | 93.8 | 94.5 |
-| drifts of 20 km caught, of 100 | 97.0 | 98.7 |
-| wrong alarms in 1,000 normal flights | 1.34 | 1.81 |
-| airport days right | 51 of 60 | 50 of 60 |
-| planes with a wrong GPS height caught | 5 of 10 | 5 of 10 |
-
-It finds more small jumps again and gives more wrong alarms again. It misses mark 4 too.
-
-### A closer look at the closed days
-
-I did this after the fair test, and it changes no result. These are the nine airport days that the old way marked:
-
-| Airport day in 2026 | Planes caught | Most within one hour | Flights caught | Flights that stayed on their own path |
-|---|---|---|---|---|
-| Hyderabad, 6 August | 4 | 3 | 4 | 3 |
-| Chennai, 6 August | 3 | 3 | 3 | 3 |
-| Hyderabad, 17 September | 28 | 6 | 30 | 24 |
-| Hyderabad, 22 September | 19 | 6 | 19 | 19 |
-| Hyderabad, 14 October | 22 | 4 | 22 | 18 |
-| Hyderabad, 7 November | 28 | 6 | 31 | 28 |
-| Hyderabad, 18 November | 208 | 49 | 310 | 272 |
-| Bengaluru, 18 November | 71 | 12 | 81 | 80 |
-| Chennai, 18 November | 13 | 4 | 13 | 12 |
-
-A flight that stays on its own path claims places where it really flies, at the wrong time. That fits a late time stamp. On the seven Delhi days 7 of 262 caught flights stayed on their path, here 459 of 513. The GPS height agrees: near Delhi 183 of 249 caught planes sent a wrong one, here 1 of 396.
-
-On 18 November one batch is easy to see (`results/after_the_test/one_late_batch.csv`). From 20:02:11 to 20:02:43 in India 1 report came in near Hyderabad. In the next 2 seconds 28 came in, and 10 planes got an alarm at once. They were 33 to 40 seconds late. Around the other airports the reports went on. My data can't show why they were late.
-
-10 planes had a wrong GPS height on the closed days, far too few near one airport for a real event. For two of them a fake signal is possible, one near Bengaluru on 14 October and one near Delhi in the night after 18 November. A short web search on 28 December 2026 found no report about fake signals for these two dates. The judge names no real event, so there was no event to look up.
-
-## The web page
-
-`make_page.py` writes `docs/index.html`, one page that shows the project. Python writes all of it with [Plotly](https://plotly.com/python/), a free library for charts.
-
-Its moving map replays the hour in which the checks caught the most planes near Delhi: 2 November 2025 from 16:59 to 17:59 in India. A position on the map is wrong from a jump to the wrong side until the plane jumps back. When the data doesn't show which side was wrong, the plane isn't marked.
-
-| In this hour | Planes |
-|---|---|
-| on the map | 100 |
-| caught by the three checks | 33 |
-| caught, with a wrong position on the map | 18 |
-| caught, without a wrong position on the map | 15 |
-| not caught, with a wrong position on the map | 2 |
-
-13 of the 15 had no jump of more than 20 km, so only the miss check or the drift check saw them. For 1 plane the side is unknown, and 1 has only a jump back. The 2 planes in the last line sent too few reports in this hour to count as a flight. The numbers are in `results/map_facts.csv`.
-
-The map knows only jumps of more than 20 km. As far as the data shows, one plane came back with a jump of 10.6 km. It stays marked for 77 more seconds, until it goes silent.
-
-The map can also be too careful. In the picture at the top four more planes are at the same place near Meerut, hidden under the magenta diamonds, and the map doesn't call them wrong. Three of them had been silent for 79 to 223 minutes before they showed up there. For the fourth the data doesn't show which side of the jump was wrong. All four had a wrong GPS height on that day.
+- It takes late reports for wrong positions.
+- The closed days had no real event, so the test doesn't show that the method finds a new one.
+- It misses most jumps of 1 km.
+- It can't judge a plane that is already fooled when it shows up, or comes back after more than 15 minutes of silence. That was so for 61 of the 107 planes it missed near Delhi.
+- It doesn't know who sent a signal or from where.
 
 ## How to run it
 
-You need Python 3.14. The commands are for PowerShell on Windows.
+You need Windows and Python 3.14. Open PowerShell in the main folder.
+
+1. Install the packages and run the tests. No flight files are needed.
 
 ```
 python -m venv .venv
@@ -317,13 +58,19 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-The flight files are too big for git. This command makes one day file from the original archive. It downloads 3 to 4 GB and deletes the download at the end.
+2. Make the web page `docs/index.html` from the tables in `results/`.
+
+```
+.venv\Scripts\python src/make_page.py
+```
+
+3. Get the flight files, which are too big for git. This makes the file of one day and downloads 3 to 4 GB for it. [DATA.md](DATA.md) lists the days and folders.
 
 ```
 .venv\Scripts\python src/fetch.py 2025-11-02 data
 ```
 
-With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October in `data/more/`, these commands make the tables and the charts in `results/` again:
+4. Make the tables again, in this order.
 
 ```
 .venv\Scripts\python src/coverage.py
@@ -335,35 +82,25 @@ With the 13 days from 27 October to 8 November in `data/` and 22 to 26 October i
 .venv\Scripts\python src/model.py
 .venv\Scripts\python src/model_results.py
 .venv\Scripts\python src/judge.py
-```
-
-`model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command always gives the same models.
-
-The fair test takes a folder with day files and a folder for its tables. It stops when the second folder already has tables in it. This runs the rehearsal again in about 20 seconds:
-
-```
-.venv\Scripts\python src/fair_test.py data/more results/rehearsal_again
-```
-
-The tables of the closer look need the 13 days, the five days in `data/more/` and the 10 days of 2026 in a folder `fresh/`. The dates are in [DATA.md](DATA.md). `fetch.py` takes a date of 2026 too, but so far it was only run for a day in 2025. The closer look takes about 15 seconds:
-
-```
-.venv\Scripts\python src/after_the_test.py
-```
-
-The web page needs the tables in `results/` and `towns.csv`. The first command reads the day files and makes the tables for the map in about 5 seconds, the second one writes the page:
-
-```
 .venv\Scripts\python src/map_results.py
-.venv\Scripts\python src/make_page.py
 ```
 
-## What comes next
+[how-it-works.md](how-it-works.md#how-to-run-every-part) has the commands for the fair test and the closer look after it.
 
-A next version has to notice when many reports arrive late together, because that is why mark 4 failed. It then needs new closed days for its test, and some of them should have a real event.
+## Which file does what
 
-[pass_marks.md](pass_marks.md) says what counts as good enough. I wrote it before the first result, and the result of the fair test is in it.
+| Part | Files in `src/` |
+|---|---|
+| flight files | `fetch.py`, `load.py`, `coverage.py` |
+| the three checks | `jump_rule.py`, `miss_check.py`, `drift_check.py`, `all_checks.py` |
+| made fakes | `made_fakes.py`, `fake_results.py` |
+| trained model | `features.py`, `model.py`, `model_results.py` |
+| second opinion | `gps_height.py`, `two_opinions.py` |
+| fair test | `judge.py`, `fair_test.py`, `after_the_test.py` |
+| web page | `map_results.py`, `make_page.py`, `map_picture.py` |
 
-## Data
+[how-it-works.md](how-it-works.md) has every rule and [every file](how-it-works.md#every-file-in-src), [pass_marks.md](pass_marks.md) the rules of the fair test, and [DATA.md](DATA.md) the days and columns. `tests/` has a test for each rule.
 
-The flights come from the open daily archives of [adsb.lol](https://github.com/adsblol), under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The tables in `results/` are made from them and have the same licence. The towns in `towns.csv` come from [GeoNames](https://www.geonames.org), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [DATA.md](DATA.md) explains every column.
+## Data and licence
+
+The flights come from the open daily archives of [adsb.lol](https://github.com/adsblol), under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The tables in `results/` are made from them and have the same licence. The towns in `towns.csv` come from [GeoNames](https://www.geonames.org), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
