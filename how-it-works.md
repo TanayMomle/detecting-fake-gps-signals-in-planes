@@ -308,11 +308,11 @@ The [README](README.md#how-to-run-it) has the first steps: get the code, install
 What each step needs:
 
 - `jump_results.py` has to run before `miss_results.py`, `fake_results.py`, `gps_height_results.py` and `model_results.py`, because they read its table of crowded places.
-- `model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command gives the same models. It needs about 3 GB of free memory, and so does `model_results.py`.
-- `map_results.py` reads the day files and makes the tables for the map in about 5 seconds. `make_page.py` needs only the tables in `results/` and `towns.csv`.
+- `model.py` trains the five models in about 80 seconds and saves them in `data/`. They are not in git, because the same command gives the same models. The file can still differ in a few bytes. It is chance in which form it is written. The trees, the limits and the tables stay the same. `model.py` and `model_results.py` need about 3 GB of free memory each.
+- `map_results.py` reads the day files and makes the tables for the map in about 10 seconds. `make_page.py` needs only the tables in `results/` and `towns.csv`.
 - `fetch.py` makes one day file from the original archive. It deletes the download of 3 to 4 GB at the end. It takes a date of 2026 too, but so far it was only run for a day in 2025.
 
-The closer look after the fair test needs all 28 day files, the 10 days of 2026 in the folder `fresh/`. It takes about 15 seconds:
+The closer look after the fair test needs all 28 day files, the 10 days of 2026 in the folder `fresh/`. It takes about 20 seconds:
 
 ```
 .venv\Scripts\python src/after_the_test.py
@@ -324,7 +324,7 @@ The picture of the map in the README is made with the browser Edge:
 .venv\Scripts\python src/map_picture.py
 ```
 
-The rehearsal of the fair test takes about 20 seconds. The first folder has the day files, the second one gets the tables:
+The rehearsal of the fair test takes about half a minute. The first folder has the day files, the second one gets the tables:
 
 ```
 .venv\Scripts\python src/fair_test.py data/more data/rehearsal_again

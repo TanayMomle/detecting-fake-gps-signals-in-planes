@@ -69,7 +69,7 @@ Expand-Archive days-2025.zip .
 Expand-Archive fresh-days.zip fresh
 ```
 
-You can also make a day yourself from the original archive. That downloads 3 to 4 GB for one day, and nothing below needs it.
+You can also make a day yourself from the original archive. That downloads 3 to 4 GB, and nothing below needs it.
 
 ```
 .venv\Scripts\python src/fetch.py 2025-11-02 data/check
@@ -90,6 +90,8 @@ You can also make a day yourself from the original archive. That downloads 3 to 
 .venv\Scripts\python src/map_results.py
 .venv\Scripts\python src/make_page.py
 ```
+
+At the end `git status` shows no changed file, because the same numbers come out. All steps together took about 9 minutes on my laptop. `model.py` alone takes more than a minute and prints nothing until it is done.
 
 [how-it-works.md](how-it-works.md#repeat-the-fair-test) says how to repeat the fair test.
 

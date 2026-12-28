@@ -94,6 +94,8 @@ I moved the Python files into the folder `src/` on 28 December 2026, after the t
 
 The trained model isn't in git. `python src/model.py` makes it again. The file `data/model.joblib` that I use has the SHA-256 `365abb2bcc172312b25bc16d03d0b2829e1501b50dec6de5167a84288467f7a5`, and a second training gave the same file.
 
+Note from the test of the README on 28 December 2026: in a new clone the first training gave a file with another SHA-256, and the second training gave the one above again. The trees, the limits and all tables were the same both times. Chance decides in which form the file is written. So another SHA-256 alone doesn't mean another model.
+
 ## Result of the fair test
 
 I opened the 10 closed days on 28 December 2026. Before that I checked that the code was the same as in the frozen commit, that both fingerprints were right and that all 175 tests passed. The program ran one time and didn't crash. The tables are in `results/fair_test/`, and I pushed them (commit `f4dbae2`) before I looked at any detail.
