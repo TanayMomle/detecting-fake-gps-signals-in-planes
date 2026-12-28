@@ -4,7 +4,7 @@ Someone on the ground can send out a false GPS signal, and planes nearby then be
 
 ## Result of the fair test
 
-I fixed the method and the pass marks first and then tested them on 10 days from 2026 that nobody had searched for fake signals. The test ran one time, on 28 December 2026, with 46,522 flights near six Indian airports. One of the marks failed.
+I fixed the method and the pass marks first and then tested them on 10 days from 2026 that I had not looked at before. The test ran one time, on 28 December 2026, with 46,522 flights near six Indian airports. One of the marks failed.
 
 | Pass mark | Practice days | Closed days | |
 |---|---|---|---|
@@ -206,7 +206,7 @@ So the decision hangs on very little. The two answers near Mumbai are 0.935 and 
 
 ### A judge for the closed days
 
-For the 10 closed days nobody knew which airports had fake signals. So the fair test needs a judge, and the judge is the GPS height. A plane went wrong when its GPS height was normal and then, at most 15 minutes later, 3,000 ft or more below the pressure height. Three such planes near one airport make a real event for that day. A plane that arrives with a wrong height doesn't count, because the fake signal reached it somewhere else.
+For the 10 closed days I didn't know which airports had fake signals. So the fair test needs a judge, and the judge is the GPS height. A plane went wrong when its GPS height was normal and then, at most 15 minutes later, 3,000 ft or more below the pressure height. Three such planes near one airport make a real event for that day. A plane that arrives with a wrong height doesn't count, because the fake signal reached it somewhere else.
 
 I tried the judge on the 18 days I know, which are 108 airport days. It names the seven Delhi days and nothing else:
 
