@@ -50,7 +50,7 @@ def jump_section(n, chart):
 def size_section(n, chart):
     caught = f"{n['small_caught']} of 100 jumps of {n['small_km']} km and {n['large_caught']} of 100 jumps of {n['large_km']} km"
     return f"""<h2>How big a fake has to be</h2>
-<p>To measure this I put made fakes into copies of normal flights, {n['fakes']:,} for each kind and size. A jump moves the plane at once. A drift moves it a little more with every report.</p>
+<p>To measure this, a program puts made fakes into copies of normal flights, {n['fakes']:,} for each kind and size. A jump moves the plane at once. A drift moves it a little more with every report.</p>
 {figure("chart", chart, f"Two lines, one for jumps and one for drifts. Both rise with the size of the fake. The checks catch {caught}.", f"The checks catch {caught}, so a small fake often stays unseen.")}"""
 
 
@@ -77,7 +77,7 @@ def fair_section(n, marks):
     return f"""<h2>Result of the fair test</h2>
 <p>I fixed the pass marks and the limits first. Then the method ran one time on {n['closed_days']} closed days from {n['closed_year']}. I had not looked at these days before the test. They have {n['closed_flights']:,} flights.</p>
 {marks_table(n, marks)}
-<p>{n['marks_passed']} of these {n['marks']} marks passed and {n['marks_failed']} failed. Mark 3 leaves out the flights of marked airport days, by a rule I wrote down before the test. With all flights it is {n['all_flights_rate']} wrong alarms in 1,000, far more than the mark allows.</p>
+<p>{n['marks_passed']} of these {n['marks']} marks passed and {n['marks_failed']} failed. Mark 3 leaves out the flights of marked airport days, by a rule from before the test. With all flights it is {n['all_flights_rate']} wrong alarms in 1,000, far more than the mark allows.</p>
 <p>An airport is marked for a day when {FEWEST_PLANES} or more planes near it get an alarm within an hour. On the closed days the GPS height shows {n['real_events'] or "no"} real event at any airport, but the method marked {n['marked_airport_days']} airport days.</p>"""
 
 
@@ -85,15 +85,15 @@ def late_section(n, chart):
     label = (f"Reports in each second on {n['batch_day']}. Near Hyderabad {n['quiet_reports']} report came in during {n['quiet_seconds']} seconds, then {n['burst_reports']} in {n['burst_seconds']} seconds. "
              "Near the other airports the reports went on all the time.")
     return f"""<h2>Why one mark failed</h2>
-<p>I looked for the cause after the test, and this changes no result. Many reports near Hyderabad got a time stamp that was too late, so a plane seemed to stand still and then to jump ahead. On the {n['marked_airport_days']} wrongly marked airport days {n['mistake_flights_on_path']} of {n['mistake_flights']} caught flights never left their own path.</p>
+<p>The cause was looked for after the test, and this changes no result. Many reports near Hyderabad got a time stamp that was too late, so a plane seemed to stand still and then to jump ahead. On the {n['marked_airport_days']} wrongly marked airport days {n['mistake_flights_on_path']} of {n['mistake_flights']} caught flights never left their own path.</p>
 {figure("chart", chart, label, f"For {n['quiet_seconds']} seconds from {n['quiet_from']} only {n['quiet_reports']} report came in near Hyderabad, and then {n['burst_reports']} came in within {n['burst_seconds']} seconds.")}"""
 
 
 def model_section(n):
     return f"""<h2>The trained model</h2>
-<p>A trained model is a program that learns its own rule from examples. I let one take the place of the miss check and ran both ways on the same closed days.</p>
+<p>A trained model is a program that learns its own rule from examples. One took the place of the miss check, and both ways ran on the same closed days.</p>
 <p>It caught more small fakes: {n['new_small']} of 100 jumps of {n['small_km']} km, where the three checks caught {n['old_small']}. It also gave more wrong alarms, {n['new_rate']} in 1,000 normal flights against {n['old_rate']}, and got {n['new_airport_days']} airport days right where the checks got {n['old_airport_days']}.</p>
-<p>The model isn't used. I had written down before that it must reach every mark on the practice days, and there it got only {n['new_airport_days_practice']} airport days right.</p>"""
+<p>The model isn't used. By my rule from before the training it must reach every mark on the practice days, and there it got only {n['new_airport_days_practice']} airport days right.</p>"""
 
 
 def limits_section():
