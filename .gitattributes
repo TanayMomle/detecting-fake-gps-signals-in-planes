@@ -1,0 +1,3 @@
+# The programs write these line ends on Windows. Without this file git status names files that didn't change.
+results/**/*.csv text eol=crlf
+docs/index.html text eol=lf
