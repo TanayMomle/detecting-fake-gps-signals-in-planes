@@ -41,7 +41,7 @@ A trained model learns its own rule from examples. I tried one in place of the m
 ## What it can't do
 
 - It takes late reports for wrong positions.
-- The closed days had no real event, so the test doesn't show that the method finds a new one.
+- The GPS height shows no real event on the closed days, so the test doesn't show that the method finds a new one.
 - It misses most jumps of 1 km.
 - It can't judge a plane that shows up already fooled, for example after 15 minutes of silence. That was so for 61 of the 107 planes it missed near Delhi.
 - It doesn't know who sent a signal or from where.

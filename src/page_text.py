@@ -99,7 +99,7 @@ def model_section(n):
 def limits_section():
     return f"""<h2>What this project can't do</h2>
 <ul>
-<li>The closed days had no real event, so the test doesn't show that the method finds a new one.</li>
+<li>The GPS height shows no real event on the closed days, so the test doesn't show that the method finds a new one.</li>
 <li>The method can't tell a late report from a wrong position. That is why one mark failed.</li>
 <li>Many small fakes stay unseen, and so may a plane that is already wrong in its first report.</li>
 <li>It covers only the area up to {NEAR_KM} km around six airports, and only planes whose messages a volunteer received.</li>
