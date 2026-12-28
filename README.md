@@ -10,7 +10,7 @@ This is 2 November 2025 at 17:52:08 in India. Four planes claim to be at nearly 
 
 ## Result of the fair test
 
-I fixed the method and the [pass marks](pass_marks.md) first. Then the test ran one time on 10 days from 2026 that I had not looked at before, the closed days. They have 46,522 flights near six Indian airports.
+I fixed the method and the [pass marks](pass_marks.md) first. Then the test ran one time on the closed days: 10 days from 2026 that I had not looked at, with 46,522 flights near six Indian airports.
 
 | Pass mark | Practice days | Closed days | |
 |---|---|---|---|
@@ -20,7 +20,7 @@ I fixed the method and the [pass marks](pass_marks.md) first. Then the test ran 
 | 4. airport days marked as they should be: all | 78 of 78 | 51 of 60 | failed |
 | 5. the closed days are used once | | one run | passed |
 
-The jumps and drifts are fakes that I put into copies of normal flights. An airport is marked for a day when 3 or more planes near it get an alarm within one hour.
+The jumps and drifts are made fakes in copies of normal flights. An airport is marked for a day when 3 or more planes near it get an alarm within one hour.
 
 Mark 4 failed because many reports came in 30 to 45 seconds late, mostly near Hyderabad. The planes seemed to stand still and then jump ahead, and my checks took that for a wrong position. Mark 3 leaves out the flights of marked airport days. With all flights it is 12.21 wrong alarms in 1,000, far more than the mark allows.
 
@@ -28,11 +28,11 @@ Mark 4 failed because many reports came in 30 to 45 seconds late, mostly near Hy
 
 Three checks compare each plane with its own reports from shortly before:
 
-- The jump rule catches a plane that moves more than 20 km in less than 15 minutes and would need more than 1,300 km/h for it.
-- The miss check works out from speed and direction where the plane should be. More than 1.37 km away from there after 10 seconds gives an alarm.
+- The jump rule catches a plane that moves more than 20 km in less than 15 minutes, faster than 1,300 km/h.
+- The miss check works out from speed and direction where the plane should be. After 10 seconds it may be 1.37 km away from there.
 - The drift check adds up these misses for 2 minutes and allows 5.63 km.
 
-A plane also sends a height from GPS. The checks never use it, so it is a second opinion. Near Delhi 290 planes had a wrong GPS height from 30 October to 5 November 2025, and the checks caught 183 of them.
+A plane also sends a height from GPS. The checks never use it, so it is a second opinion. Near Delhi 290 planes had a wrong one from 30 October to 5 November 2025, and the checks caught 183 of them.
 
 ## The trained model
 
@@ -43,7 +43,7 @@ A trained model learns its own rule from examples. I tried one in place of the m
 - It takes late reports for wrong positions.
 - The closed days had no real event, so the test doesn't show that the method finds a new one.
 - It misses most jumps of 1 km.
-- It can't judge a plane that is already fooled when it shows up, or comes back after more than 15 minutes of silence. That was so for 61 of the 107 planes it missed near Delhi.
+- It can't judge a plane that shows up already fooled, for example after 15 minutes of silence. That was so for 61 of the 107 planes it missed near Delhi.
 - It doesn't know who sent a signal or from where.
 
 ## How to run it
@@ -64,7 +64,7 @@ python -m venv .venv
 .venv\Scripts\python src/make_page.py
 ```
 
-3. Get the flight files, which are too big for git. This makes the file of one day and downloads 3 to 4 GB for it. [DATA.md](DATA.md) lists the days and folders.
+3. Get the flight files, which are too big for git. This makes one day and downloads 3 to 4 GB for it. [DATA.md](DATA.md) lists the days and folders.
 
 ```
 .venv\Scripts\python src/fetch.py 2025-11-02 data
@@ -85,7 +85,7 @@ python -m venv .venv
 .venv\Scripts\python src/map_results.py
 ```
 
-[how-it-works.md](how-it-works.md#how-to-run-every-part) has the commands for the fair test and the closer look after it.
+The fair test has its own commands in [how-it-works.md](how-it-works.md#how-to-run-every-part).
 
 ## Which file does what
 
@@ -103,4 +103,4 @@ python -m venv .venv
 
 ## Data and licence
 
-The flights come from the open daily archives of [adsb.lol](https://github.com/adsblol), under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The tables in `results/` are made from them and have the same licence. The towns in `towns.csv` come from [GeoNames](https://www.geonames.org), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The flights come from the open archives of [adsb.lol](https://github.com/adsblol), under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The tables in `results/` have the same licence. The towns in `towns.csv` come from [GeoNames](https://www.geonames.org), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
