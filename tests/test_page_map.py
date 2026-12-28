@@ -52,6 +52,8 @@ def test_the_slider_stops_every_30_seconds(hour):
     assert [step["label"] for step in slider["steps"][:3]] == ["16:59:38", "17:00:08", "17:00:38"]
     assert slider["steps"][1]["args"][0] == ["3"]
     assert (slider["ticklen"], slider["minorticklen"]) == (0, 0)
+    # Plotly's usual 10 leaves 5 pixels between the knob and the buttons, so 16 more make it 21
+    assert slider["currentvalue"]["offset"] == 26
 
 
 def test_both_directions_have_the_same_scale(hour):

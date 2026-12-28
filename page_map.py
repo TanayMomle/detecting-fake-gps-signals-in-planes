@@ -71,7 +71,8 @@ def moving_map(table, towns):
                                    dict(label="Pause", method="animate", args=[[None], play(0)])])],
         sliders=[dict(x=0, y=0, len=1, xanchor="left", yanchor="top", pad=dict(t=58, b=0, l=6, r=6), ticklen=0, minorticklen=0, tickcolor=CLEAR, font_color=CLEAR,
                       bgcolor=LINE, bordercolor=LINE, activebgcolor=INK,
-                      currentvalue=dict(prefix="Indian time ", xanchor="right", font=dict(size=15, color=INK)),
+                      # offset is the space below the time. The usual 10 puts the knob so close to the buttons that a finger hits both
+                      currentvalue=dict(prefix="Indian time ", xanchor="right", offset=26, font=dict(size=15, color=INK)),
                       steps=[dict(label=times[number], method="animate", args=[[str(number)], play(0)]) for number in times.index[::SLIDER_STEP]])])
     return chart
 

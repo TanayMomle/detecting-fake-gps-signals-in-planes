@@ -39,7 +39,7 @@ a {{ color: {INK}; }}
 figure {{ margin: 18px 0 22px; }}
 figcaption {{ font-style: italic; font-size: 0.95rem; margin-top: 8px; }}
 .map {{ max-width: 480px; }}
-.moving {{ height: calc(min(480px, 100vw - 32px) + 134px); }}
+.moving {{ height: calc(min(480px, 100vw - 32px) + 150px); }}
 .still {{ height: calc(min(480px, 100vw - 32px) - 6px); }}
 .chart {{ height: 340px; }}
 table {{ border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.35; margin-bottom: 14px; }}
