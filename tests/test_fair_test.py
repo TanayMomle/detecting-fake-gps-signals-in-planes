@@ -65,6 +65,9 @@ def test_run(monkeypatch):
     assert tables["wrong_gps_heights"].set_index("day").loc["all"].tolist() == [4, 4, 3, 100, 75]
     # 2 days at 6 airports are 12 airport days. The old way marks Delhi on day 2 although there was no event, the new way gets all right
     marks = tables["marks"].set_index("mark")
+    # the 2 jumps of 5 km go to planes d and e. Both stand still, so the miss is 5 km and the old way sees both. The new way has only the drift check
+    # with its 5.63 km: e has a sum of 5 km, d has its own 3 km on top. That is 1 of 2. The jump rule needs 20 km and sees none
+    assert marks.old_way_fair.iloc[0] == "100.00" and marks.new_way_fair.iloc[0] == "50.00"
     assert marks.old_way_fair.iloc[3] == "11 of 12" and marks.old_way_state.iloc[3] == "failed"
     assert marks.new_way_fair.iloc[3] == "12 of 12" and marks.new_way_state.iloc[3] == "passed"
     assert marks.old_way_fair.iloc[2] == "200.00" and marks.old_way_state.iloc[2] == "failed"
