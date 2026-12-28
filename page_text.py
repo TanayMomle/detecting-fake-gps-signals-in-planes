@@ -75,7 +75,7 @@ def marks_table(n, marks):
 
 def fair_section(n, marks):
     return f"""<h2>Result of the fair test</h2>
-<p>I fixed the pass marks and the limits first. Then the method ran one time on {n['closed_days']} closed days from {n['closed_year']}, which nobody had searched for fake signals. They have {n['closed_flights']:,} flights.</p>
+<p>I fixed the pass marks and the limits first. Then the method ran one time on {n['closed_days']} closed days from {n['closed_year']}. I had not looked at these days before the test. They have {n['closed_flights']:,} flights.</p>
 {marks_table(n, marks)}
 <p>{n['marks_passed']} of these {n['marks']} marks passed and {n['marks_failed']} failed. Mark 3 leaves out the flights of marked airport days, by a rule I wrote down before the test. With all flights it is {n['all_flights_rate']} wrong alarms in 1,000, far more than the mark allows.</p>
 <p>An airport is marked for a day when {FEWEST_PLANES} or more planes near it get an alarm within an hour. On the closed days the GPS height shows {n['real_events'] or "no"} real event at any airport, but the method marked {n['marked_airport_days']} airport days.</p>"""
