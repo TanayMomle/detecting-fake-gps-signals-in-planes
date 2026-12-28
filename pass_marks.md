@@ -1,6 +1,6 @@
 # Pass marks
 
-Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. On 28 December 2026 I added five more days, the rule for a trained model and the exact meaning of mark 4, before any training in this project and before any count for mark 4. Later on the same day I wrote the rules of the fair test, before the closed days were opened and before its code existed. The numbers in the marks did not change. The result of the fair test is below, under "Result of the fair test".
+Pass marks say what counts as good enough. I set them on 27 December 2026. At that point the project had no detection code and no results. The exact meanings below were added on 27 December 2026, also before any detection code. Three lines on made fakes (their time, their direction and their end) came later on the same day, after the jump rule and the miss check but before the first made fake. On 28 December 2026 I added five more days, the rule for a trained model and the exact meaning of mark 4, before any training in this project and before any count for mark 4. Later on the same day the rules of the fair test were set, before the closed days were opened and before its code existed. The numbers in the marks did not change. The result of the fair test is below, under "Result of the fair test".
 
 ## The marks
 
@@ -60,13 +60,13 @@ The model gets one limit. On 25, 26 and 28 October together 1 in 2,000 flights m
 
 ## Both ways in the fair test
 
-I wrote this on 28 December 2026, before the closed days were opened. In the fair test the old way and the new way run on the same flights. The old way gives the official result for every mark. The model is shown next to it as a comparison and can't change that result.
+This was decided on 28 December 2026, before the closed days were opened. In the fair test the old way and the new way run on the same flights. The old way gives the official result for every mark. The model is shown next to it as a comparison and can't change that result.
 
 The reason: on the practice days the new way misses mark 4, so by the rule above the old way stays (`results/model_decision.csv`). A first run with a mistake in the code had said the opposite (`results/first_run/model_decision.csv`).
 
 ## The rules of the fair test
 
-I wrote these on 28 December 2026, before the 10 closed days were opened. From here on no limit, no check, no setting of the model and no pass mark changes.
+These rules were set on 28 December 2026, before the 10 closed days were opened. From here on no limit, no check, no setting of the model and no pass mark changes.
 
 1. The closed days are in `fresh-days.zip`. Its SHA-256 is `60e07364caa02354fd9f73900e2d127d0d3fe21dd8388829be1f797b4aaa040d`. A SHA-256 is a fingerprint of a file. If one byte of the file changes, the fingerprint is another one. Before the test I work it out again, and it has to be the same.
 2. The old way (jump rule, miss check and drift check) is the official method. The new way with the trained model runs on the same flights and stands next to it.
@@ -204,4 +204,4 @@ The practice days were seen before the marks were set, so passing on them proves
 
 The flights come from the open daily archives of [adsb.lol](https://github.com/adsblol), under the Open Database License 1.0.
 
-Also on 28 December 2026, after the test, eight sentences in this file got new words. They had said "I" where a program did the work. No rule and no number changed.
+Also on 28 December 2026, after the test, eleven sentences in this file got new words. They had said "I" where a program did the work or where I hadn't written the text myself. No rule and no number changed.
