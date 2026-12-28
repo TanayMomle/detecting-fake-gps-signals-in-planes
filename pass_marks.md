@@ -204,4 +204,4 @@ The practice days were seen before the marks were set, so passing on them proves
 
 The flights come from the open daily archives of [adsb.lol](https://github.com/adsblol), under the Open Database License 1.0.
 
-Also on 28 December 2026, after the test, six sentences in this file got new words. They had said "I" where a program did the work. No rule and no number changed.
+Also on 28 December 2026, after the test, eight sentences in this file got new words. They had said "I" where a program did the work. No rule and no number changed.
