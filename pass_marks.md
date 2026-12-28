@@ -188,7 +188,9 @@ They come from a first trial on the practice days, done before this project. The
 | 10 March, 15 July and 20 October 2026 | yes | nothing, left out of the draw for fresh days |
 | 22 February, 2 March, 26 April, 14 June, 6 August, 17 September, 22 September, 14 October, 7 November and 18 November 2026 (10 days) | only the number of rows and planes. Opened on 28 December 2026 for the fair test | the fair test |
 
-The 10 fresh days were drawn at random from all 2026 days up to 30 November. Nobody had searched them for fake signals before the fair test.
+The 10 fresh days were drawn at random from all 2026 days up to 30 November. I had not looked at them before the fair test, apart from the number of rows and planes.
+
+I corrected the sentence above on 28 December 2026, after the test. It had said that nobody had searched these days for fake signals, and I can't know that. No rule and no number changed. The first line of `fair_test.py` still says it, because that file is part of the frozen code.
 
 On 28 December 2026 I also ran the rehearsal of the fair test on 22 to 26 October 2025. The old way missed mark 4 there (29 of 30 airport days, `results/rehearsal/marks.csv`). A small trial outside this repo had run the three checks on these five days before and had shown the same mistake. No limit, no rule and no mark was changed after it.
 
