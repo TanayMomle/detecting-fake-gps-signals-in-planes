@@ -6,7 +6,9 @@ The files in `data/`, `data/more/` and `fresh-days.zip` were cut from the open d
 
 - Practice days: https://github.com/adsblol/globe_history_2025
 - Fresh days: https://github.com/adsblol/globe_history_2026
-- Licence: Open Database License (ODbL) 1.0. You may use and share the data. Name adsb.lol as the source, and share your cut-down copy under the same licence.
+- Licence: [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). You may use and share the data. Name adsb.lol as the source, and share your cut-down copy under the same licence.
+
+The tables in `results/` and `alarm_causes.csv` are made from the flight files and stay under the ODbL 1.0 too. The town names in `towns.csv` are under CC BY 4.0. The code has its own licence, MIT, in the file [LICENSE](LICENSE).
 
 `PREFERRED_RELEASES.txt` in those repos has one line per day with the links of its parts (`.tar.aa` and `.tar.ab`). The parts joined in order make one tar file.
 

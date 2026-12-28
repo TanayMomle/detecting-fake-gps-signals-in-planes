@@ -103,4 +103,4 @@ The fair test has its own commands in [how-it-works.md](how-it-works.md#how-to-r
 
 ## Data and licence
 
-The flights come from the open archives of [adsb.lol](https://github.com/adsblol), under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The tables in `results/` have the same licence. The towns in `towns.csv` come from [GeoNames](https://www.geonames.org), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The code is under the [MIT licence](LICENSE). The flights come from the open archives of [adsb.lol](https://github.com/adsblol) and stay under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), and so do the tables in `results/`. The towns in `towns.csv` come from [GeoNames](https://www.geonames.org), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
