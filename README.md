@@ -2,6 +2,12 @@
 
 Someone on the ground can send out a false GPS signal, and planes nearby then believe they are somewhere else. This project looks for such planes in open flight data. Every few seconds a plane sends its position, height, speed and direction. Volunteers receive these messages and publish them.
 
+The web page of the project has a map that replays one hour near Delhi: https://tanaymomle.github.io/detecting-fake-gps-signals-in-planes/
+
+<a href="https://tanaymomle.github.io/detecting-fake-gps-signals-in-planes/"><img src="docs/map.png" width="480" alt="Map of the area around Delhi airport. Dotted lines run from four places near the airport to one magenta diamond near Meerut"></a>
+
+This is 2 November 2025 at 17:52:08 in India. Four planes claim to be at nearly the same place near Meerut, 66 to 91 km from their last positions that made sense.
+
 ## Result of the fair test
 
 I fixed the method and the pass marks first and then tested them on 10 days from 2026 that I had not looked at before. The test ran one time, on 28 December 2026, with 46,522 flights near six Indian airports. One of the marks failed.
@@ -283,7 +289,7 @@ On 18 November one batch is easy to see (`results/after_the_test/one_late_batch.
 
 ## The web page
 
-`make_page.py` writes `docs/index.html`, one page that shows the project. Python writes all of it with [Plotly](https://plotly.com/python/), a free library for charts. The page isn't online yet.
+`make_page.py` writes `docs/index.html`, one page that shows the project. Python writes all of it with [Plotly](https://plotly.com/python/), a free library for charts.
 
 Its moving map replays the hour in which the checks caught the most planes near Delhi: 2 November 2025 from 16:59 to 17:59 in India. A position on the map is wrong from a jump to the wrong side until the plane jumps back. When the data doesn't show which side was wrong, the plane isn't marked.
 
@@ -298,6 +304,8 @@ Its moving map replays the hour in which the checks caught the most planes near 
 13 of the 15 had no jump of more than 20 km, so only the miss check or the drift check saw them. For 1 plane the side is unknown, and 1 has only a jump back. The 2 planes in the last line sent too few reports in this hour to count as a flight. The numbers are in `results/map_facts.csv`.
 
 The map knows only jumps of more than 20 km. As far as the data shows, one plane came back with a jump of 10.6 km. It stays marked for 77 more seconds, until it goes silent.
+
+The map can also be too careful. In the picture at the top four more planes are at the same place near Meerut, hidden under the magenta diamonds, and the map doesn't call them wrong. Three of them had been silent for 79 to 223 minutes before they showed up there. For the fourth the data doesn't show which side of the jump was wrong. All four had a wrong GPS height on that day.
 
 ## How to run it
 
