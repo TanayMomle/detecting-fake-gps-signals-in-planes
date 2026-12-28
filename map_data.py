@@ -21,7 +21,7 @@ def km_east_north(lat, lon, airport="Delhi"):
 
 
 def mark_wrong(reports, jumps):
-    """adds wrong, True from a jump to the wrong side until the plane jumps back, and the last place before that made sense"""
+    """adds wrong, True from a jump to the wrong side until the plane jumps back, and the last place before the jump"""
     landing = jumps.rename(columns={"time_2": "time", "lat_2": "lat", "lon_2": "lon"})[["icao", "time", "lat", "lon", "wrong_side"]]
     reports = reports.merge(landing.drop_duplicates(), how="left", on=["icao", "time", "lat", "lon"])
     # after a long silence the jump rule can't see a jump back, so nobody knows if the plane is still wrong

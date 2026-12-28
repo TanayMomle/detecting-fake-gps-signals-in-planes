@@ -6,7 +6,7 @@ T = pd.Timestamp("2025-11-02 11:29:40")
 
 
 def drawn():
-    """a plane that makes sense and a wrong one, 0.1 degrees or 11.1 km north of its last good place"""
+    """a plane without a jump and a wrong one, 0.1 degrees or 11.1 km north of its last place before the jump"""
     return pd.DataFrame({"icao": ["800001", "800002"], "picture": 3, "moment": T, "lat": [28.5665, 28.6665], "lon": 77.1031,
                          "wrong": [False, True], "good_lat": [28.5665, 28.5665], "good_lon": 77.1031})
 

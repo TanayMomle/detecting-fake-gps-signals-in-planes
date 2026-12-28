@@ -58,8 +58,8 @@ def moving_map(table, towns):
     layers = [one_picture(rows) for _, rows in table.groupby("picture")]
     times = table.groupby("picture").time_india.first()
     good, line, wrong = one_picture(table[table.picture == 0])
-    chart.add_trace(good.update(name="position makes sense", mode="markers", marker=dict(color=INK, size=7), hovertemplate=HOVER))
-    chart.add_trace(line.update(name="from the last position that made sense", mode="lines", line=dict(color=INK, width=1, dash="dot"), hoverinfo="skip"))
+    chart.add_trace(good.update(name="no big jump seen", mode="markers", marker=dict(color=INK, size=7), hovertemplate=HOVER))
+    chart.add_trace(line.update(name="from the last position before the jump", mode="lines", line=dict(color=INK, width=1, dash="dot"), hoverinfo="skip"))
     chart.add_trace(wrong.update(name="wrong position", mode="markers", marker=dict(color=WRONG, size=11, symbol="diamond"), hovertemplate=HOVER))
     moving = list(range(still, still + 3))
     chart.frames = [go.Frame(name=str(number), data=layer, traces=moving) for number, layer in enumerate(layers)]

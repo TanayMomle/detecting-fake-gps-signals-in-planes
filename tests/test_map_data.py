@@ -38,7 +38,7 @@ def test_wrong_from_the_jump_until_the_jump_back():
     # one degree is 111 km, so 28.0 to 28.5 in a minute is a jump of 55.6 km, and so is the way back
     found = wrong_of(reports_at((0, 28.0), (1, 28.5), (2, 28.51), (3, 28.02), (4, 28.03)), "2", "1")
     assert found.wrong.tolist() == [False, True, True, False, False]
-    # the line on the map starts at the last place that made sense
+    # the line on the map starts at the last place before the jump
     assert found.good_lat.tolist() == [28.0, 28.0, 28.0, 28.02, 28.03]
 
 

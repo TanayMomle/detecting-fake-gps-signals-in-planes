@@ -6,7 +6,7 @@ The web page of the project has a map that replays one hour near Delhi: https://
 
 <a href="https://tanaymomle.github.io/detecting-fake-gps-signals-in-planes/"><img src="docs/map.png" width="480" alt="Map of the area around Delhi airport. Dotted lines run from four places near the airport to one magenta diamond near Meerut"></a>
 
-This is 2 November 2025 at 17:52:08 in India. Four planes claim to be at nearly the same place near Meerut, 66 to 91 km from their last positions that made sense.
+This is 2 November 2025 at 17:52:08 in India. Four planes claim to be at nearly the same place near Meerut, 66 to 91 km from their last positions before the jump.
 
 ## Result of the fair test
 

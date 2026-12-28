@@ -10,7 +10,7 @@ TOWNS = pd.read_csv("towns.csv")
 
 
 def table():
-    """picture 0 has one plane that makes sense, picture 1 has it again and one wrong plane"""
+    """picture 0 has one plane without a jump, picture 1 has it again and one wrong plane"""
     return pd.DataFrame({
         "picture": [0, 1, 1], "time_india": ["16:59:38", "16:59:48", "16:59:48"], "km_east": [10.0, 11.0, 54.0], "km_north": [5.0, 5.0, 56.0],
         "wrong": [False, False, True], "good_km_east": [None, None, -20.0], "good_km_north": [None, None, -30.0]})
@@ -25,13 +25,13 @@ def test_a_picture_has_three_layers():
     good, line, wrong = one_picture(table()[1:])
     assert (good.x, good.y) == ((11.0,), (5.0,))
     assert (wrong.x, wrong.y) == ((54.0,), (56.0,))
-    # the line runs from the last place that made sense to the wrong one
+    # the line runs from the last place before the jump to the wrong one
     assert (line.x, line.y) == ((-20.0, 54.0, None), (-30.0, 56.0, None))
 
 
 def test_the_legend_shows_all_three_layers_before_anything_is_wrong():
     layers = [trace for trace in moving_map(table(), TOWNS).data if trace.showlegend is None]
-    assert [trace.name for trace in layers] == ["position makes sense", "from the last position that made sense", "wrong position"]
+    assert [trace.name for trace in layers] == ["no big jump seen", "from the last position before the jump", "wrong position"]
     # Plotly leaves a layer out of the legend when its list of places is empty
     assert [len(trace.x) for trace in layers] == [1, 1, 1]
     assert layers[2].x == (None,)

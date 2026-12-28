@@ -59,3 +59,7 @@ def test_the_sections_stand_in_their_order(text):
 def test_the_two_counts_of_the_map_are_on_the_page(text):
     assert "caught 33 planes near Delhi airport" in text
     assert "18 of these are among the 33 caught planes" in text
+
+
+def test_the_page_says_that_a_dark_plane_can_be_wrong(text):
+    assert "A dark plane can also be wrong" in text
