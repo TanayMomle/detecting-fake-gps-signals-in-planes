@@ -139,7 +139,7 @@ On 1 December 2025 the aviation minister [told parliament](https://www.newsonair
 
 ## The 16 wrong alarms, one by one
 
-I read the lines around each of the 16 wrong alarms on the four quiet days:
+The lines around each of the 16 wrong alarms on the four quiet days show these causes:
 
 | Cause | Alarms |
 |---|---|

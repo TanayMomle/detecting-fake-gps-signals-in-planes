@@ -1,4 +1,4 @@
-"""Lists the wrong alarms one by one and adds the cause that I found by reading the lines of each flight."""
+"""Lists the wrong alarms one by one and adds the cause from alarm_causes.csv, which the lines of each flight show."""
 import pandas as pd
 
 from gps_height import height_difference
