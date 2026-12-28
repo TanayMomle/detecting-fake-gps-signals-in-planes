@@ -12,6 +12,15 @@ The tables in `results/` and `alarm_causes.csv` are made from the flight files a
 
 `PREFERRED_RELEASES.txt` in those repos has one line per day with the links of its parts (`.tar.aa` and `.tar.ab`). The parts joined in order make one tar file.
 
+## Where to get them
+
+Both files are in the release [Flight files](https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/tag/flight-files). SHA-256 is a fingerprint that shows if a file arrived unchanged.
+
+| File | Unpack it into | Size | SHA-256 |
+|---|---|---|---|
+| `days-2025.zip` | the main folder. It makes `data/` and `data/more/` | 117 MB | `55f3f18e3b040f123dd1caffe4d8ecdf1a13574d7d73c32e2102a01400b337dd` |
+| `fresh-days.zip` | a new folder `fresh/` | 66 MB | `60e07364caa02354fd9f73900e2d127d0d3fe21dd8388829be1f797b4aaa040d` |
+
 ## Which days
 
 - `data/`: 27 October to 8 November 2025, 13 days in a row. These are the practice days. They were looked at before the pass marks were written, and all settings are chosen on them.
