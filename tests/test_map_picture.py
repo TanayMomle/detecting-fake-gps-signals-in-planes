@@ -13,6 +13,7 @@ def test_one_moment():
         "wrong": [False, False, True], "good_km_east": [None, None, -20.0], "good_km_north": [None, None, -30.0]})
     chart = one_moment(table, TOWNS, "16:59:48")
     assert [layer.x for layer in chart.data[-3:]] == [(11.0,), (-20.0, 54.0, None), (54.0,)]
+    assert [layer.y for layer in chart.data[-3:]] == [(5.0,), (-30.0, 56.0, None), (56.0,)]
     # the first picture has no wrong plane, and the rest of the map is the same in both
     first = one_moment(table, TOWNS, "16:59:38")
     assert [layer.x for layer in first.data[-3:]] == [(10.0,), (None,), (None,)]
