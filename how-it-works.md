@@ -349,7 +349,7 @@ Then compare the 8 new tables with the ones in the repo:
 git diff --no-index --stat results/fair_test data/fair_test_again
 ```
 
-When this prints nothing, all 8 tables are the same. Otherwise it names the files that differ.
+When this prints nothing, all 8 tables are the same. Otherwise it names the files that differ. I did this in a new clone on 28 December 2026, with a model that was trained there, and all 8 tables were the same.
 
 ## Every file in src/
 

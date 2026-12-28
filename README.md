@@ -60,7 +60,7 @@ python -m venv .venv
 .venv\Scripts\python -m pytest
 ```
 
-2. Get the flight files, which are too big for git. They are in the release [Flight files](https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/tag/flight-files), 183 MB together.
+2. Get the flight files from the release [Flight files](https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/tag/flight-files), 183 MB together. The second file has the closed days and is needed only for the fair test.
 
 ```
 curl.exe -LO https://github.com/TanayMomle/detecting-fake-gps-signals-in-planes/releases/download/flight-files/days-2025.zip
@@ -69,7 +69,7 @@ Expand-Archive days-2025.zip .
 Expand-Archive fresh-days.zip fresh
 ```
 
-You can also make a day yourself from the original archive. That downloads 3 to 4 GB, and nothing below needs it.
+You can also make a day yourself from the original archive, with a download of 3 to 4 GB. Nothing below needs it.
 
 ```
 .venv\Scripts\python src/fetch.py 2025-11-02 data/check
@@ -91,9 +91,9 @@ You can also make a day yourself from the original archive. That downloads 3 to 
 .venv\Scripts\python src/make_page.py
 ```
 
-At the end `git status` shows no changed file, because the same numbers come out. All steps together took about 9 minutes on my laptop. `model.py` alone takes more than a minute and prints nothing until it is done.
+`model.py` prints nothing for more than a minute. At the end `git status` shows no changed file, because the same numbers come out. All steps took about 9 minutes on my laptop.
 
-[how-it-works.md](how-it-works.md#repeat-the-fair-test) says how to repeat the fair test.
+The fair test can be [repeated](how-it-works.md#repeat-the-fair-test) too.
 
 ## Which file does what
 
