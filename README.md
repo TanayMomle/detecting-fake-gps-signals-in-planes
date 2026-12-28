@@ -36,7 +36,7 @@ A plane also sends a height from GPS. The checks never use it, so it is a second
 
 ## The trained model
 
-A trained model learns its own rule from examples. I tried one in place of the miss check. On the closed days it caught 58.8 of 100 jumps of 1 km, the three checks 25.9. I don't use it, because on the practice days it marked Mumbai once by mistake, and my rule from before the training asks for every mark.
+A trained model learns its own rule from examples. One was tested in place of the miss check. On the closed days it caught 58.8 of 100 jumps of 1 km, the three checks 25.9. I don't use it, because on the practice days it marked Mumbai once by mistake, and my rule from before the training asks for every mark.
 
 ## What it can't do
 

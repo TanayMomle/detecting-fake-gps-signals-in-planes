@@ -10,7 +10,7 @@ The first case is Delhi. In early November 2025 crews [reported wrong GPS data](
 
 It takes two reports in a row from the same plane and catches the plane when it moved more than 20 km in less than 15 minutes and would need more than 1,300 km/h for that.
 
-I ran it on 13 days (27 October to 8 November 2025) within 150 km of Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata and Chennai. These are the different planes it caught near Delhi:
+It ran on 13 days (27 October to 8 November 2025) within 150 km of Delhi, Mumbai, Bengaluru, Hyderabad, Kolkata and Chennai. These are the different planes it caught near Delhi:
 
 | Day | Planes caught |
 |---|---|
@@ -32,18 +32,18 @@ The rule can't see a jump of 20 km or less.
 
 ## The miss check
 
-It looks for smaller fakes. From the speed and direction that a plane sends I work out where it should be at the next report. The distance to the place where it claims to be is the miss. On a normal day the middle value is 13 metres for gaps up to 5 seconds. A miss of more than 1.37 km after 10 seconds gives an alarm.
+It looks for smaller fakes. From the speed and direction that a plane sends the check works out where it should be at the next report. The distance to the place where it claims to be is the miss. On a normal day the middle value is 13 metres for gaps up to 5 seconds. A miss of more than 1.37 km after 10 seconds gives an alarm.
 
-- I chose the limit on 28 October. On four other days without big jumps (29 October, 6, 7 and 8 November) 11 of 18,542 flights got a wrong alarm. That is 0.59 in 1,000.
+- The limit comes from 28 October. On four other days without big jumps (29 October, 6, 7 and 8 November) 11 of 18,542 flights got a wrong alarm. That is 0.59 in 1,000.
 - On 29 October at 08:50 Indian time 28 planes near Delhi, Mumbai and Hyderabad looked wrong together. Reports from these cities had almost stopped for 12 seconds. Then 48 came in within one second and got a time stamp that was up to 14 seconds late. The check now ignores a miss that a wrong time stamp can explain.
 
 ## The drift check
 
-In a slow drift each miss is small, but all of them point the same way. A normal plane misses a little in all directions. So the drift check adds up the misses of the last 2 minutes and gives an alarm when the sum is longer than 5.63 km. I set this limit on 28 October too.
+In a slow drift each miss is small, but all of them point the same way. A normal plane misses a little in all directions. So the drift check adds up the misses of the last 2 minutes and gives an alarm when the sum is longer than 5.63 km. This limit comes from 28 October too.
 
 ## Test on made fakes
 
-I put fakes into copies of normal flights from the four quiet days, 1,500 for each kind and each size. A fake takes 1 to 7 minutes and moves only the claimed position. In a jump the position moves at once, in a drift it moves away little by little.
+A program puts fakes into copies of normal flights from the four quiet days, 1,500 for each kind and each size. A fake takes 1 to 7 minutes and moves only the claimed position. In a jump the position moves at once, in a drift it moves away little by little.
 
 ![How many of 100 made fakes each check catches, for jumps and for drifts from 0.5 to 80 km](results/made_fakes.png)
 
@@ -75,7 +75,7 @@ On the four quiet days the jump rule gives 0 wrong alarms, the miss check 11 and
 | at most 2 wrong alarms in 1,000 normal flights | 0.86 | reached on the practice days |
 | 3 or more planes within one hour on the 7 Delhi days, and nowhere else on the 13 days and 6 airports | 78 of 78 right | reached on the practice days |
 
-Without the way back the jumps of 5 km would be at 83.9 and the drifts of 20 km at 94.9. I chose the limits on practice days, so only the closed days could prove a mark.
+Without the way back the jumps of 5 km would be at 83.9 and the drifts of 20 km at 94.9. The limits come from practice days, so only the closed days could prove a mark.
 
 ## Test on real fakes
 
@@ -153,9 +153,9 @@ The lines around each of the 16 wrong alarms on the four quiet days show these c
 
 ## A trained model, tried and not used
 
-A trained model is a program that learns its own rule from examples. I wanted to know if it finds more small fakes than the miss check. Before the first training I wrote into [pass_marks.md](pass_marks.md) when it may take the place of the miss check. I had seen a first trial of a model by then, and the file says so.
+A trained model is a program that learns its own rule from examples. I wanted to know if it finds more small fakes than the miss check. Before the first training [pass_marks.md](pass_marks.md) already said when it may take the place of the miss check. I had seen a first trial of a model by then, and the file says so.
 
-The model gets 11 numbers for each two reports in a row, for example the gap, the miss, the speed the plane would need and the sum of the misses of 2 minutes. It learned on four normal days (22, 23, 24 and 27 October 2025), where half of the flights got a made fake. It is the `HistGradientBoostingClassifier` of scikit-learn: 250 small decision trees, and each one corrects mistakes of the ones before. I train five of them with different random numbers and use the average of their answers. The limit comes from three other normal days (25, 26 and 28 October), where 6 of 13,502 flights get an alarm.
+The model gets 11 numbers for each two reports in a row, for example the gap, the miss, the speed the plane would need and the sum of the misses of 2 minutes. It learned on four normal days (22, 23, 24 and 27 October 2025), where half of the flights got a made fake. It is the `HistGradientBoostingClassifier` of scikit-learn: 250 small decision trees, and each one corrects mistakes of the ones before. Five of them are trained with different random numbers, and the average of their answers counts. The limit comes from three other normal days (25, 26 and 28 October), where 6 of 13,502 flights get an alarm.
 
 The old way is the three checks. In the new way the model takes the place of the miss check. Both ran on the same made fakes (caught of 100):
 
@@ -183,14 +183,14 @@ The first run said the opposite. After more than 2 minutes of silence the code g
 So the decision hangs on very little. The two answers near Mumbai are 0.935 and 0.934 with a limit of 0.919. In the first run they were 0.928 and 0.929 with a limit of 0.938.
 
 - Each of the five models alone gives between 9 and 18 wrong alarms. The average of all five gives 18, as many as the worst single one.
-- The miss is by far the most useful of the 11 numbers. When I mix it up between the reports, 838 of 882 caught jumps of 1 km are lost. Miss per second costs 630 and the sum of the misses 249. Each of the other eight costs at most 75.
+- The miss is by far the most useful of the 11 numbers. When a program mixes it up between the reports, 838 of 882 caught jumps of 1 km are lost. Miss per second costs 630 and the sum of the misses 249. Each of the other eight costs at most 75.
 - The model only learned from fakes that move the position. Near Delhi the fake signals changed the claimed speed too, and there it is less sure. One plane had a miss of 4.08 km after 6 seconds while its speed fell from 1,139 to 97 knots. The miss check gives an alarm for that. The model says 0.88, which is under its limit.
 
 ## A judge for the closed days
 
 For the 10 closed days I didn't know which airports had fake signals. So the fair test needs a judge, and the judge is the GPS height. A plane went wrong when its GPS height was normal and then, at most 15 minutes later, 3,000 ft or more below the pressure height. Three such planes near one airport make a real event for that day. A plane that arrives with a wrong height doesn't count, because the fake signal reached it somewhere else.
 
-I tried the judge on the 18 days I know, which are 108 airport days. It names the seven Delhi days and nothing else:
+The judge was tried on the 18 days I know, which are 108 airport days. It names the seven Delhi days and nothing else:
 
 | Airport day | Planes that went wrong |
 |---|---|
@@ -204,11 +204,11 @@ I tried the judge on the 18 days I know, which are 108 airport days. It names th
 | Mumbai, 23 October | 2 |
 | Mumbai, 27 October | 1 |
 
-The judge has a weak spot. Each of the three planes at Mumbai sent one single broken GPS height between normal ones. A third broken report on 23 October would have made a real event out of nothing. I wrote the rule before I saw this, so it stays as it is.
+The judge has a weak spot. Each of the three planes at Mumbai sent one single broken GPS height between normal ones. A third broken report on 23 October would have made a real event out of nothing. The rule was written before this came up, so it stays as it is.
 
 ## The rehearsal of the fair test
 
-`fair_test.py` does the whole fair test in one go. I first ran it on 22 to 26 October 2025, as if these five days were closed. A small trial outside this repo had already shown me the wrong alarms and the mistake at Mumbai described below. The old way is the official method.
+`fair_test.py` does the whole fair test in one go. It first ran on 22 to 26 October 2025, as if these five days were closed. A small trial outside this repo had already shown me the wrong alarms and the mistake at Mumbai described below. The old way is the official method.
 
 | Pass mark | Old way, practice days | Old way, rehearsal | New way, rehearsal |
 |---|---|---|---|
@@ -227,7 +227,7 @@ The numbers of the new way are too good here. The model was trained on 22, 23 an
 
 ## The fair test
 
-I fixed the method and the pass marks first and then tested them on 10 days from 2026 that I had not looked at before. The test ran one time, on 28 December 2026, with 46,522 flights near six Indian airports. One of the marks failed.
+The method and the pass marks were fixed first and then tested on 10 days from 2026 that I had not looked at before. The test ran one time, on 28 December 2026, with 46,522 flights near six Indian airports. One of the marks failed.
 
 | Pass mark | Practice days | Closed days | |
 |---|---|---|---|
@@ -237,11 +237,11 @@ I fixed the method and the pass marks first and then tested them on 10 days from
 | 4. airport days marked as they should be: all | 78 of 78 | 51 of 60 | failed |
 | 5. the closed days are used once | | one run | passed |
 
-The jumps and drifts are fakes that I put into copies of normal flights. An airport is marked for a day when 3 or more planes near it get an alarm within one hour. On the closed days the GPS height of the planes says which airports had fake signals, and it says none. My method marked 9 airport days, 6 of them at Hyderabad.
+The jumps and drifts are fakes that a program put into copies of normal flights. An airport is marked for a day when 3 or more planes near it get an alarm within one hour. On the closed days the GPS height of the planes says which airports had fake signals, and it says none. My method marked 9 airport days, 6 of them at Hyderabad.
 
 Mark 3 leaves out the flights of marked airport days. With all flights it is 12.21 wrong alarms in 1,000, far more than the mark allows.
 
-I looked for the cause after the test, and this changes no result. Many reports near Hyderabad came in about 30 to 45 seconds late, so the planes seemed to stand still and then to jump ahead. My checks take that for a wrong position. A next version has to tell the two apart, and it needs new closed days for its own test. All numbers are in [pass_marks.md](pass_marks.md).
+The cause was looked for after the test, and this changes no result. Many reports near Hyderabad came in about 30 to 45 seconds late, so the planes seemed to stand still and then to jump ahead. My checks take that for a wrong position. A next version has to tell the two apart, and it needs new closed days for its own test. All numbers are in [pass_marks.md](pass_marks.md).
 
 ## The model on the closed days
 
@@ -261,7 +261,7 @@ It finds more small jumps again and gives more wrong alarms again. It misses mar
 
 ## A closer look at the closed days
 
-I did this after the fair test, and it changes no result. These are the nine airport days that the old way marked:
+This came after the fair test, and it changes no result. These are the nine airport days that the old way marked:
 
 | Airport day in 2026 | Planes caught | Most within one hour | Flights caught | Flights that stayed on their own path |
 |---|---|---|---|---|
@@ -341,7 +341,7 @@ You need `data/model.joblib` from `model.py` and the 10 day files in `fresh/`. T
 .venv\Scripts\python src/fair_test.py fresh data/fair_test_again
 ```
 
-The tables go into a folder outside `results/`. With `results/fair_test` as the second folder the program stops, so nobody can write over the result by mistake. I chose a folder in `data/`, because git ignores everything in there.
+The tables go into a folder outside `results/`. With `results/fair_test` as the second folder the program stops, so nobody can write over the result by mistake. The folder is in `data/`, because git ignores everything in there.
 
 Then compare the 8 new tables with the ones in the repo:
 
@@ -349,7 +349,7 @@ Then compare the 8 new tables with the ones in the repo:
 git diff --no-index --stat results/fair_test data/fair_test_again
 ```
 
-When this prints nothing, all 8 tables are the same. Otherwise it names the files that differ. I did this in a new clone on 28 December 2026, with a model that was trained there, and all 8 tables were the same.
+When this prints nothing, all 8 tables are the same. Otherwise it names the files that differ. This was done in a new clone on 28 December 2026, with a model that was trained there, and all 8 tables were the same.
 
 ## Every file in src/
 
@@ -379,7 +379,7 @@ When this prints nothing, all 8 tables are the same. Otherwise it names the file
 | `page_look.py`, `page_map.py`, `page_charts.py`, `page_numbers.py`, `page_text.py`, `make_page.py` | the look, the maps, the charts, the numbers and the words of the web page, and the page itself |
 | `map_picture.py` | the picture of the map in the README |
 
-Every rule has a test in `tests/`, with an answer worked out by hand.
+Every rule has a test in `tests/`: a small example where the right answer is known.
 
 ## What comes next
 
